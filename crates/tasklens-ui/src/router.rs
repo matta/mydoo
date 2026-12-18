@@ -1,3 +1,6 @@
+// Dioxus's `Routable` derive macro emits unreachable code in generated `impl Routable` code on newer Rust toolchains.
+#![allow(unreachable_code)]
+
 use crate::app_components::AppNavBar;
 use crate::views::balance_page::BalancePage;
 use crate::views::do_page::DoPage;
