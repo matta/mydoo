@@ -19,6 +19,11 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
+      # Run this before any other cargo command. Without --locked, cargo silently
+      # repairs an out-of-date Cargo.lock, which would hide the problem.
+      - name: Check that Cargo.lock is up to date
+        run: cargo metadata --locked --format-version 1 > /dev/null
+
       - name: Cache Rust
         uses: swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2
 
