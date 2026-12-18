@@ -34,14 +34,17 @@ catalogs:
       specifier: ^4.0.9
       version: 4.0.9
     '@types/node':
-      specifier: 25.9.12
-      version: 25.9.12
+      specifier: 25.9.13
+      version: 25.9.13
     glob:
       specifier: 14.0.9
       version: 14.0.9
     husky:
       specifier: ^9.1.7
       version: 9.1.7
+    js-yaml:
+      specifier: ^4.1.1
+      version: 4.3.3
     knip:
       specifier: 5.88.1
       version: 5.88.1
@@ -85,7 +88,7 @@ importers:
         version: 2.6.10
       '@commitlint/cli':
         specifier: 'catalog:'
-        version: 20.5.3(@types/node@25.9.12)(conventional-commits-parser@6.3.0)(typescript@5.9.3)
+        version: 20.5.3(@types/node@25.9.13)(conventional-commits-parser@6.3.0)(typescript@5.9.3)
       '@commitlint/types':
         specifier: 'catalog:'
         version: 20.5.0
@@ -94,7 +97,7 @@ importers:
         version: 9.1.7
       knip:
         specifier: 'catalog:'
-        version: 5.88.1(@types/node@25.9.12)(typescript@5.9.3)
+        version: 5.88.1(@types/node@25.9.13)(typescript@5.9.3)
       prettier:
         specifier: 'catalog:'
         version: 3.8.1
@@ -121,7 +124,7 @@ importers:
         version: 4.0.9
       '@types/node':
         specifier: 'catalog:'
-        version: 25.9.12
+        version: 25.9.13
       js-yaml:
         specifier: 'catalog:'
         version: 4.3.3
@@ -142,10 +145,10 @@ importers:
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
-        version: 25.9.12
+        version: 25.9.13
       vitest:
         specifier: 'catalog:'
-        version: 4.1.11(@types/node@25.9.12)(vite@7.3.1(@types/node@25.9.12)(jiti@2.6.1)(yaml@2.9.1))
+        version: 4.1.11(@types/node@25.9.13)(vite@7.3.1(@types/node@25.9.13)(jiti@2.6.1)(yaml@2.9.1))
 
 packages:
 
@@ -837,8 +840,8 @@ packages:
   '@types/js-yaml@4.0.9':
     resolution: {integrity: sha512-k4MGaQl5TGo/iipqb2UDG2UwjXziSWkh0uysQelTlJpX1qGlpUZYm8PnO4DxG1qBomtJUdYJ6qR6xdIah10JLg==}
 
-  '@types/node@25.9.12':
-    resolution: {integrity: sha512-49uWGmIcvfuuEnFIm83Pn7MGcDvdY8UQ3v3DF4O0ouWbElWTaT/HudacSntQwFrnLAgiMoKtXEVV5dFC+DZ2cQ==}
+  '@types/node@25.9.13':
+    resolution: {integrity: sha512-vzPPlEs2Veumo9M6+khDmALe3ToEonwvctSNFye/nwEFS3KhUzyxCKfZkbZLnDi03qF4PfUiB81X7thgjAbntg==}
 
   '@vitest/expect@4.1.11':
     resolution: {integrity: sha512-VX2x5vNJXET47KAFzwERI+KRMtTTCSWTfSMKsW7JsUsXV4psq++e3DvZpuTDOpHcxytiDs6p2nhVb2tVDiiUYw==}
@@ -2056,11 +2059,11 @@ snapshots:
   '@cbor-extract/cbor-extract-win32-x64@2.2.0':
     optional: true
 
-  '@commitlint/cli@20.5.3(@types/node@25.9.12)(conventional-commits-parser@6.3.0)(typescript@5.9.3)':
+  '@commitlint/cli@20.5.3(@types/node@25.9.13)(conventional-commits-parser@6.3.0)(typescript@5.9.3)':
     dependencies:
       '@commitlint/format': 20.5.0
       '@commitlint/lint': 20.5.3
-      '@commitlint/load': 20.5.3(@types/node@25.9.12)(typescript@5.9.3)
+      '@commitlint/load': 20.5.3(@types/node@25.9.13)(typescript@5.9.3)
       '@commitlint/read': 20.5.0(conventional-commits-parser@6.3.0)
       '@commitlint/types': 20.5.0
       tinyexec: 1.0.2
@@ -2100,14 +2103,14 @@ snapshots:
       '@commitlint/rules': 20.5.3
       '@commitlint/types': 20.5.0
 
-  '@commitlint/load@20.5.3(@types/node@25.9.12)(typescript@5.9.3)':
+  '@commitlint/load@20.5.3(@types/node@25.9.13)(typescript@5.9.3)':
     dependencies:
       '@commitlint/config-validator': 20.5.0
       '@commitlint/execute-rule': 20.0.0
       '@commitlint/resolve-extends': 20.5.3
       '@commitlint/types': 20.5.0
       cosmiconfig: 9.0.1(typescript@5.9.3)
-      cosmiconfig-typescript-loader: 6.2.0(@types/node@25.9.12)(cosmiconfig@9.0.1(typescript@5.9.3))(typescript@5.9.3)
+      cosmiconfig-typescript-loader: 6.2.0(@types/node@25.9.13)(cosmiconfig@9.0.1(typescript@5.9.3))(typescript@5.9.3)
       es-toolkit: 1.54.0
       is-plain-obj: 4.1.0
       picocolors: 1.1.1
@@ -2472,7 +2475,7 @@ snapshots:
 
   '@types/js-yaml@4.0.9': {}
 
-  '@types/node@25.9.12':
+  '@types/node@25.9.13':
     dependencies:
       undici-types: 7.24.6
 
@@ -2485,13 +2488,13 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.2.1
 
-  '@vitest/mocker@4.1.11(vite@7.3.1(@types/node@25.9.12)(jiti@2.6.1)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.11(vite@7.3.1(@types/node@25.9.13)(jiti@2.6.1)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.11
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.1(@types/node@25.9.12)(jiti@2.6.1)(yaml@2.9.1)
+      vite: 7.3.1(@types/node@25.9.13)(jiti@2.6.1)(yaml@2.9.1)
 
   '@vitest/pretty-format@4.1.11':
     dependencies:
@@ -2706,9 +2709,9 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  cosmiconfig-typescript-loader@6.2.0(@types/node@25.9.12)(cosmiconfig@9.0.1(typescript@5.9.3))(typescript@5.9.3):
+  cosmiconfig-typescript-loader@6.2.0(@types/node@25.9.13)(cosmiconfig@9.0.1(typescript@5.9.3))(typescript@5.9.3):
     dependencies:
-      '@types/node': 25.9.12
+      '@types/node': 25.9.13
       cosmiconfig: 9.0.1(typescript@5.9.3)
       jiti: 2.6.1
       typescript: 5.9.3
@@ -2989,10 +2992,10 @@ snapshots:
 
   kleur@3.0.3: {}
 
-  knip@5.88.1(@types/node@25.9.12)(typescript@5.9.3):
+  knip@5.88.1(@types/node@25.9.13)(typescript@5.9.3):
     dependencies:
       '@nodelib/fs.walk': 1.2.8
-      '@types/node': 25.9.12
+      '@types/node': 25.9.13
       fast-glob: 3.3.3
       formatly: 0.3.0
       jiti: 2.6.1
@@ -3433,7 +3436,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite@7.3.1(@types/node@25.9.12)(jiti@2.6.1)(yaml@2.9.1):
+  vite@7.3.1(@types/node@25.9.13)(jiti@2.6.1)(yaml@2.9.1):
     dependencies:
       esbuild: 0.27.7
       fdir: 6.5.0(picomatch@4.0.7)
@@ -3442,15 +3445,15 @@ snapshots:
       rollup: 4.71.1
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 25.9.12
+      '@types/node': 25.9.13
       fsevents: 2.3.3
       jiti: 2.6.1
       yaml: 2.9.1
 
-  vitest@4.1.11(@types/node@25.9.12)(vite@7.3.1(@types/node@25.9.12)(jiti@2.6.1)(yaml@2.9.1)):
+  vitest@4.1.11(@types/node@25.9.13)(vite@7.3.1(@types/node@25.9.13)(jiti@2.6.1)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.11
-      '@vitest/mocker': 4.1.11(vite@7.3.1(@types/node@25.9.12)(jiti@2.6.1)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.11(vite@7.3.1(@types/node@25.9.13)(jiti@2.6.1)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.11
       '@vitest/runner': 4.1.11
       '@vitest/snapshot': 4.1.11
@@ -3467,10 +3470,10 @@ snapshots:
       tinyexec: 1.0.2
       tinyglobby: 0.2.15
       tinyrainbow: 3.2.1
-      vite: 7.3.1(@types/node@25.9.12)(jiti@2.6.1)(yaml@2.9.1)
+      vite: 7.3.1(@types/node@25.9.13)(jiti@2.6.1)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 25.9.12
+      '@types/node': 25.9.13
     transitivePeerDependencies:
       - msw
 
