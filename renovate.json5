@@ -1,17 +1,38 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  // Renovate is the only bot that opens dependency PRs here. Dependabot alerts
+  // stay enabled in the repository settings because Renovate reads them to
+  // open security PRs, but Dependabot itself opens none.
+  //
+  // Safe updates get the `trunk-merge-queue-submit` label, which submits them
+  // to the Trunk merge queue. Trunk merges them once CI passes. Every merge to
+  // `main` is also deployed, so only label updates that CI can vouch for.
+  //
+  // Do not use Renovate's own `automerge`: it would bypass the merge queue.
   extends: ["config:best-practices"],
   packageRules: [
-    // Github Actions rules update weekly and commit automatically.
+    {
+      // This PR is the main source of fixes for vulnerable indirect
+      // dependencies, and it can only be opened during a short weekly window.
+      // Put it first in line, and exempt it from the limit on open PRs.
+      matchUpdateTypes: ["lockFileMaintenance"],
+      prPriority: 10,
+      prConcurrentLimit: 0,
+    },
     {
       matchManagers: ["github-actions"],
       extends: ["schedule:weekly"],
-      automerge: true,
-      platformAutomerge: true,
-      automergeStrategy: "squash",
+      // GitHub Actions don't follow semver strictly, so they all wait.
+      minimumReleaseAge: "14 days",
     },
-    // Group patch and minor updates by ecosystem (npm vs cargo) to keep
-    // PRs cohesive and avoid mixing unrelated dependency changes.
+    {
+      // This action releases every few days, so its newest release is never
+      // 14 days old and the wait above would hold it back forever.
+      matchManagers: ["github-actions"],
+      matchPackageNames: ["taiki-e/install-action"],
+      matchUpdateTypes: ["minor", "patch", "digest"],
+      minimumReleaseAge: "3 days",
+    },
     {
       matchManagers: ["npm", "cargo"],
       matchUpdateTypes: ["patch"],
@@ -31,6 +52,52 @@
       matchUpdateTypes: ["major"],
       // Wait for 28 days for major updates to ensure they are well-vetted.
       minimumReleaseAge: "28 days",
+    },
+
+    // A 0.x minor update can be a breaking change, so it is merged by hand.
+    // Offer 0.x patches separately, or a waiting minor would hide them.
+    {
+      matchManagers: ["npm", "cargo"],
+      matchCurrentVersion: "/^[~^=v<> ]*0\\./",
+      separateMinorPatch: true,
+    },
+    // Renovate labels a grouped PR if any one of its updates has the label.
+    // Keep 0.x minors on their own branches so they can't ride along.
+    {
+      matchManagers: ["npm", "cargo"],
+      matchUpdateTypes: ["minor"],
+      matchCurrentVersion: "/^[~^=v<> ]*0\\./",
+      additionalBranchPrefix: "breaking-",
+    },
+
+    {
+      // Pinned to 0.3.x on purpose, for automerge's WASM build.
+      // See docs/design/getrandom-version-pinning.md.
+      matchManagers: ["cargo"],
+      matchDepNames: ["getrandom_03"],
+      matchUpdateTypes: ["minor", "major"],
+      enabled: false,
+    },
+
+    // Safe updates: submit these to the Trunk merge queue. Anything that
+    // matches none of these rules is left for a person to merge.
+    {
+      matchManagers: ["npm", "cargo"],
+      matchUpdateTypes: ["patch"],
+      addLabels: ["trunk-merge-queue-submit"],
+    },
+    {
+      matchManagers: ["npm", "cargo"],
+      matchUpdateTypes: ["minor"],
+      matchCurrentVersion: "!/^[~^=v<> ]*0\\./",
+      addLabels: ["trunk-merge-queue-submit"],
+    },
+    {
+      matchManagers: ["github-actions"],
+      matchUpdateTypes: ["minor", "patch", "digest"],
+      // This action only runs during a deploy, so CI never tests it on a PR.
+      matchPackageNames: ["!JamesIves/github-pages-deploy-action"],
+      addLabels: ["trunk-merge-queue-submit"],
     },
   ],
   vulnerabilityAlerts: {
