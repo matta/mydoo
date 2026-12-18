@@ -93,7 +93,7 @@ pub(crate) fn check_rust_token_count(args: &CheckRustTokenCountArgs) -> Result<(
     }
 
     if !violations.is_empty() {
-        violations.sort_by(|a, b| b.1.cmp(&a.1));
+        violations.sort_by_key(|a| std::cmp::Reverse(a.1));
         println!("The following Rust files exceed {} tokens:", args.limit);
         for (file, count) in violations {
             println!("{}: {} tokens", file, count);
