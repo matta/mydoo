@@ -4,9 +4,11 @@
   // stay enabled in the repository settings because Renovate reads them to
   // open security PRs, but Dependabot itself opens none.
   //
-  // Safe updates get the `trunk-merge-queue-submit` label, which submits them
-  // to the Trunk merge queue. Trunk merges them once CI passes. Every merge to
-  // `main` is also deployed, so only label updates that CI can vouch for.
+  // Safe updates get the `renovate-merge-queue` label. After the `CI` workflow
+  // passes, `.github/workflows/enqueue-renovate-prs.yml` submits labeled
+  // Renovate PRs to the Trunk merge queue via Trunk API v2 (Trunk rejects
+  // bot-applied `trunk-merge-queue-submit` labels). Every merge to `main` is
+  // also deployed, so only label updates that CI can vouch for.
   //
   // Do not use Renovate's own `automerge`: it would bypass the merge queue.
   extends: ["config:best-practices"],
@@ -79,25 +81,26 @@
       enabled: false,
     },
 
-    // Safe updates: submit these to the Trunk merge queue. Anything that
-    // matches none of these rules is left for a person to merge.
+    // Safe updates: label these for `.github/workflows/enqueue-renovate-prs.yml`
+    // to submit to the Trunk merge queue once CI passes. Anything that matches
+    // none of these rules is left for a person to merge.
     {
       matchManagers: ["npm", "cargo"],
       matchUpdateTypes: ["patch"],
-      addLabels: ["trunk-merge-queue-submit"],
+      addLabels: ["renovate-merge-queue"],
     },
     {
       matchManagers: ["npm", "cargo"],
       matchUpdateTypes: ["minor"],
       matchCurrentVersion: "!/^[~^=v<> ]*0\\./",
-      addLabels: ["trunk-merge-queue-submit"],
+      addLabels: ["renovate-merge-queue"],
     },
     {
       matchManagers: ["github-actions"],
       matchUpdateTypes: ["minor", "patch", "digest"],
       // This action only runs during a deploy, so CI never tests it on a PR.
       matchPackageNames: ["!JamesIves/github-pages-deploy-action"],
-      addLabels: ["trunk-merge-queue-submit"],
+      addLabels: ["renovate-merge-queue"],
     },
   ],
   vulnerabilityAlerts: {
