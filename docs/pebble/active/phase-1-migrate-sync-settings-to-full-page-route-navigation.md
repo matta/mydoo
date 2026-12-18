@@ -5,8 +5,13 @@
   "status": "todo",
   "priority": 9,
   "created_at": "2026-03-04T04:51:11.456385500+00:00",
-  "needs": ["issue-7pvk6zui91c"],
-  "tags": ["task", "ui"],
+  "needs": [
+    "issue-7pvk6zui91c"
+  ],
+  "tags": [
+    "task",
+    "ui"
+  ]
 }
 ---
 

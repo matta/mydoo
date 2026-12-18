@@ -7,8 +7,14 @@
   "created_at": "2026-03-02T14:59:34.560346205+00:00",
   "modified_at": "2026-03-02T14:59:36.119452667+00:00",
   "resolved_at": "2026-03-02T14:59:34.566728208+00:00",
-  "needs": ["issue-pgbw0v5b", "issue-vsh012ck", "issue-13nadigqo"],
-  "tags": ["task"],
+  "needs": [
+    "issue-pgbw0v5b",
+    "issue-vsh012ck",
+    "issue-13nadigqo"
+  ],
+  "tags": [
+    "task"
+  ]
 }
 ---
 

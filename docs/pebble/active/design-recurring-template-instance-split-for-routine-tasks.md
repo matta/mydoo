@@ -6,7 +6,10 @@
   "priority": 20,
   "created_at": "2026-03-04T02:37:23.735813352+00:00",
   "modified_at": "2026-03-04T02:37:30.457920579+00:00",
-  "tags": ["task", "design"],
+  "tags": [
+    "task",
+    "design"
+  ]
 }
 ---
 

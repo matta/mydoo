@@ -7,8 +7,12 @@
   "created_at": "2026-03-02T14:59:34.956301565+00:00",
   "modified_at": "2026-03-02T14:59:36.508392530+00:00",
   "resolved_at": "2026-03-02T14:59:34.962054296+00:00",
-  "needs": ["issue-ywcyd4k71g"],
-  "tags": ["task"],
+  "needs": [
+    "issue-ywcyd4k71g"
+  ],
+  "tags": [
+    "task"
+  ]
 }
 ---
 

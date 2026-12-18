@@ -6,14 +6,16 @@
   "priority": 11,
   "created_at": "2026-03-04T03:24:17.668888098+00:00",
   "modified_at": "2026-03-04T05:34:50.167673981+00:00",
-  "needs":
-    [
-      "issue-7pv1d9mc600",
-      "issue-7pvk6zui91c",
-      "issue-0k9xospwk90",
-      "issue-xqyyw005kvu",
-    ],
-  "tags": ["task", "test"],
+  "needs": [
+    "issue-7pv1d9mc600",
+    "issue-7pvk6zui91c",
+    "issue-0k9xospwk90",
+    "issue-xqyyw005kvu"
+  ],
+  "tags": [
+    "task",
+    "test"
+  ]
 }
 ---
 
