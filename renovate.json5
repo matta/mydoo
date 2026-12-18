@@ -12,6 +12,21 @@
   //
   // Do not use Renovate's own `automerge`: it would bypass the merge queue.
   extends: ["config:best-practices"],
+  customManagers: [
+    {
+      // Track the pinned pebble commit in CI and open update PRs when
+      // matta/pebble's main branch moves.
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github/workflows/ci\\.yml$/"],
+      matchStrings: [
+        "cargo install --git https://github\\.com/matta/pebble pebble --rev (?<currentDigest>[a-f0-9]{40}) --locked",
+      ],
+      depNameTemplate: "pebble",
+      packageNameTemplate: "https://github.com/matta/pebble",
+      datasourceTemplate: "git-refs",
+      currentValueTemplate: "main",
+    },
+  ],
   packageRules: [
     {
       // This PR is the main source of fixes for vulnerable indirect
@@ -20,6 +35,12 @@
       matchUpdateTypes: ["lockFileMaintenance"],
       prPriority: 10,
       prConcurrentLimit: 0,
+    },
+    {
+      // Limit pebble commit-pin PRs to a weekly cadence.
+      matchDatasources: ["git-refs"],
+      matchDepNames: ["pebble"],
+      extends: ["schedule:weekly"],
     },
     {
       matchManagers: ["github-actions"],
