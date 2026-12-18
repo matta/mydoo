@@ -58,7 +58,7 @@ jobs:
           tool: cargo-binstall,cargo-nextest,just
 
       - name: Install pebble
-        run: cargo install --git https://github.com/matta/pebble pebble --branch main --locked
+        run: cargo install --git https://github.com/matta/pebble pebble --rev ae5932c763d61f43a65db51371c9046e1fcd9880 --locked
 
       - name: Install dioxus-cli
         run: |
