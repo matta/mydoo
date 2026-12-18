@@ -4430,9 +4430,9 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "ra-ap-rustc_lexer"
-version = "0.151.0"
+version = "0.153.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "910007884b228ebd9edb0328864386226dc53aa0d758ab1d62649d69dd03ca44"
+checksum = "e7f1b8788c35235246bd93e6609c2a91a7cebc80e34b41c210b9f5619730bd68"
 dependencies = [
  "memchr",
  "unicode-ident",
