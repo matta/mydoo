@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@automerge/automerge-repo':
-      specifier: 2.5.3
-      version: 2.5.3
+      specifier: 2.5.6
+      version: 2.5.6
     '@automerge/automerge-repo-network-websocket':
       specifier: 2.5.6
       version: 2.5.6
@@ -66,6 +66,9 @@ catalogs:
     wait-port:
       specifier: ^1.1.0
       version: 1.1.0
+    ws:
+      specifier: ^8.19.0
+      version: 8.21.0
 
 importers:
 
@@ -73,7 +76,7 @@ importers:
     devDependencies:
       '@automerge/automerge-repo':
         specifier: 'catalog:'
-        version: 2.5.3
+        version: 2.5.6
       '@automerge/automerge-repo-network-websocket':
         specifier: 'catalog:'
         version: 2.5.6
