@@ -73,8 +73,12 @@ pub(crate) fn use_persistence(
             return;
         };
 
+        // Use `peek`, not `read`: this effect must re-run only when `ready_id`
+        // changes. Every edit goes through `store.write()`, so subscribing to
+        // `store` here would re-run the effect on each edit and mark it as
+        // persisted (see below) before storage has written it.
         let handle = store
-            .read()
+            .peek()
             .handle
             .clone()
             .expect("store.handle is guaranteed by ready_id");
@@ -116,9 +120,15 @@ pub(crate) fn use_persistence(
 mod tests {
     use super::*;
     use automerge::transaction::Transactable;
+    use samod::storage::{LocalStorage, StorageKey};
+    use std::cell::RefCell;
+    use std::collections::HashMap;
     use std::future::Future;
     use std::pin::Pin;
+    use std::rc::Rc;
     use std::sync::{Arc, Mutex};
+    use tasklens_core::{Action, types::TaskID};
+    use tasklens_store::samod_storage::SamodStorage;
     use tasklens_store::store::AppStore;
 
     #[derive(Clone)]
@@ -129,6 +139,9 @@ mod tests {
         captured_heads: Arc<Mutex<String>>,
         captured_persisted: Arc<Mutex<String>>,
         captured_snapshots: Arc<Mutex<Vec<HeadSnapshot>>>,
+        /// Receives the component's store signal so tests can mutate the
+        /// document the way the app does, through `store.write().dispatch(..)`.
+        captured_store: Rc<RefCell<Option<Signal<AppStore>>>>,
     }
 
     impl PartialEq for TestAppProps {
@@ -137,6 +150,7 @@ mod tests {
                 && Arc::ptr_eq(&self.captured_heads, &other.captured_heads)
                 && Arc::ptr_eq(&self.captured_persisted, &other.captured_persisted)
                 && Arc::ptr_eq(&self.captured_snapshots, &other.captured_snapshots)
+                && Rc::ptr_eq(&self.captured_store, &other.captured_store)
         }
     }
 
@@ -144,6 +158,37 @@ mod tests {
     struct HeadSnapshot {
         memory: String,
         persisted: String,
+    }
+
+    /// In-memory storage whose writes stay pending while the gate is closed,
+    /// standing in for an IndexedDB transaction that has not committed yet.
+    #[derive(Clone)]
+    struct GatedStorage {
+        inner: SamodStorage,
+        gate: tokio::sync::watch::Receiver<bool>,
+    }
+
+    impl LocalStorage for GatedStorage {
+        async fn load(&self, key: StorageKey) -> Option<Vec<u8>> {
+            self.inner.load(key).await
+        }
+
+        async fn load_range(&self, prefix: StorageKey) -> HashMap<StorageKey, Vec<u8>> {
+            self.inner.load_range(prefix).await
+        }
+
+        async fn put(&self, key: StorageKey, data: Vec<u8>) {
+            self.gate
+                .clone()
+                .wait_for(|open| *open)
+                .await
+                .expect("gate sender should outlive the test");
+            self.inner.put(key, data).await;
+        }
+
+        async fn delete(&self, key: StorageKey) {
+            self.inner.delete(key).await;
+        }
     }
 
     struct TokioRuntime;
@@ -164,6 +209,7 @@ mod tests {
             s
         });
         use_context_provider(|| store);
+        *props.captured_store.borrow_mut() = Some(store);
 
         let memory_heads_signal = use_signal(String::new);
         let persisted_heads_signal = use_signal(String::new);
@@ -225,6 +271,17 @@ mod tests {
         }
     }
 
+    /// Drive the VirtualDom for a fixed time, for asserting that nothing happens.
+    async fn drive_for(dom: &mut VirtualDom, duration: tokio::time::Duration) {
+        let deadline = tokio::time::Instant::now() + duration;
+        while tokio::time::timeout_at(deadline, dom.wait_for_work())
+            .await
+            .is_ok()
+        {
+            dom.render_immediate_to_vec();
+        }
+    }
+
     #[tokio::test]
     async fn test_use_persistence_updates() {
         let local = tokio::task::LocalSet::new();
@@ -253,6 +310,7 @@ mod tests {
                         captured_heads: heads_clone,
                         captured_persisted: persisted_clone,
                         captured_snapshots: snapshots_clone,
+                        captured_store: Rc::default(),
                     },
                 );
 
@@ -324,6 +382,7 @@ mod tests {
                         captured_heads: captured_heads.clone(),
                         captured_persisted: captured_persisted.clone(),
                         captured_snapshots: captured_snapshots.clone(),
+                        captured_store: Rc::default(),
                     },
                 );
                 dom.rebuild_in_place();
@@ -358,6 +417,80 @@ mod tests {
                     first_snapshot.persisted, expected_initial_heads,
                     "persisted_heads should initialize from current document heads before streaming updates"
                 );
+            })
+            .await;
+    }
+
+    /// Regression test: dispatching through the store signal must not mark the
+    /// change as persisted until storage has actually finished writing it.
+    #[tokio::test]
+    async fn test_persisted_heads_wait_for_storage_write() {
+        let local = tokio::task::LocalSet::new();
+        local
+            .run_until(async move {
+                let (gate, gate_rx) = tokio::sync::watch::channel(true);
+                let repo = samod::RepoBuilder::new(TokioRuntime)
+                    .with_storage(GatedStorage {
+                        inner: SamodStorage::new("test", "docs"),
+                        gate: gate_rx,
+                    })
+                    .load_local()
+                    .await;
+                let (handle, id) = AppStore::create_new(repo.clone()).await.unwrap();
+
+                let captured_heads = Arc::new(Mutex::new(String::new()));
+                let captured_persisted = Arc::new(Mutex::new(String::new()));
+                let captured_store = Rc::new(RefCell::new(None));
+                let mut dom = VirtualDom::new_with_props(
+                    TestApp,
+                    TestAppProps {
+                        repo,
+                        handle: handle.clone(),
+                        id,
+                        captured_heads: captured_heads.clone(),
+                        captured_persisted: captured_persisted.clone(),
+                        captured_snapshots: Arc::default(),
+                        captured_store: captured_store.clone(),
+                    },
+                );
+                dom.rebuild_in_place();
+
+                // Let the hook subscribe and the initial writes settle.
+                let settle = tokio::time::Duration::from_millis(100);
+                drive_for(&mut dom, settle).await;
+                let initial_heads = captured_heads.lock().unwrap().clone();
+                assert!(!initial_heads.is_empty());
+                assert_eq!(*captured_persisted.lock().unwrap(), initial_heads);
+
+                // Mutate through the store signal while storage is blocked.
+                gate.send(false).unwrap();
+                let mut store = captured_store.borrow().expect("store captured");
+                dom.in_scope(ScopeId::ROOT, || {
+                    store.write().dispatch(Action::CreateTask {
+                        id: TaskID::new(),
+                        parent_id: None,
+                        title: "Unsaved".to_string(),
+                    })
+                })
+                .unwrap();
+                drive_for(&mut dom, settle).await;
+
+                let new_heads = handle.with_document(|doc| format_heads(&doc.get_heads()));
+                assert_ne!(new_heads, initial_heads);
+                assert_eq!(*captured_heads.lock().unwrap(), new_heads);
+                assert_eq!(
+                    *captured_persisted.lock().unwrap(),
+                    initial_heads,
+                    "persisted_heads must not advance while the write is still pending"
+                );
+
+                // Once the write completes, persisted_heads catches up.
+                gate.send(true).unwrap();
+                let timeout = tokio::time::Duration::from_secs(2);
+                drive_until(&mut dom, timeout, || {
+                    *captured_persisted.lock().unwrap() == new_heads
+                })
+                .await;
             })
             .await;
     }
