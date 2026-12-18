@@ -9,7 +9,7 @@ catalogs:
     "@automerge/automerge-repo": 2.5.6
     "@automerge/automerge-repo-network-websocket": 2.5.6
     "@automerge/automerge-repo-storage-nodefs": 2.5.6
-    "@biomejs/biome": 2.4.4
+    "@biomejs/biome": 2.6.10
     "@commitlint/cli": 20.5.3
     "@commitlint/types": 20.5.0
     "@axe-core/playwright": ^4.11.0
@@ -18,7 +18,7 @@ catalogs:
 
     glob: 14.0.9
     husky: ^9.1.7
-    knip: 5.84.1
+    knip: 5.88.1
     prettier: ^3.4.2
     serve: ^14.2.6
     syncpack: ^13.0.2
