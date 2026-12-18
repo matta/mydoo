@@ -20,10 +20,10 @@ jobs:
           targets: wasm32-unknown-unknown
 
       - name: Cache Rust
-        uses: swatinem/rust-cache@779680da715d629ac1d338a641029a2f4372abb5 # v2
+        uses: swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2
 
       - name: Install cargo-binstall
-        uses: taiki-e/install-action@edba51d32f66935a112c0516fec65a13d420cbc6 # v2
+        uses: taiki-e/install-action@0abfcd587b70a713fdaa7fb502c885e2112acb15 # v2
         with:
           tool: cargo-binstall
 
