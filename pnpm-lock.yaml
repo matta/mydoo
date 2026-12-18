@@ -13,8 +13,8 @@ catalogs:
       specifier: 2.5.6
       version: 2.5.6
     '@automerge/automerge-repo-storage-nodefs':
-      specifier: 2.5.3
-      version: 2.5.3
+      specifier: 2.5.6
+      version: 2.5.6
     '@axe-core/playwright':
       specifier: ^4.11.0
       version: 4.11.1
@@ -66,6 +66,9 @@ catalogs:
     wait-port:
       specifier: ^1.1.0
       version: 1.1.0
+    ws:
+      specifier: ^8.19.0
+      version: 8.21.0
 
 importers:
 
@@ -79,7 +82,7 @@ importers:
         version: 2.5.6
       '@automerge/automerge-repo-storage-nodefs':
         specifier: 'catalog:'
-        version: 2.5.3
+        version: 2.5.6
       '@biomejs/biome':
         specifier: 'catalog:'
         version: 2.4.4
@@ -152,8 +155,8 @@ packages:
   '@automerge/automerge-repo-network-websocket@2.5.6':
     resolution: {integrity: sha512-xs/xzOCTf5ZuqhDUtBO1VQ3QOnunEobjtgEqGNu7UcoD2uYWET1ANHVfS+ZzSV8IOA1O9jFAPXxzc4FXoSL0hQ==}
 
-  '@automerge/automerge-repo-storage-nodefs@2.5.3':
-    resolution: {integrity: sha512-5+dlpoopjw88FXvD/5cpXqsVbmvDhWIWxcm8m7k5nvZ3R32e7HZwrvvh9orRSAPkLgVyZRU3+OZ0y5v2ByGNxg==}
+  '@automerge/automerge-repo-storage-nodefs@2.5.6':
+    resolution: {integrity: sha512-euCoSvlcGLVBMzBHSr7txUXIdVI0WwkdXqIbRgGtltdynS/Id2Ps4ngbKSI/1kocRsrTzvx1dW77DxwjArV8xg==}
 
   '@automerge/automerge-repo@2.5.3':
     resolution: {integrity: sha512-5ppzsUlzCs6PY+GeFlquaYLnVnYPz/hWzedep37zjb15tqZju1ukPPkBzT7KGEhEAnA99l4vfhfqSVC+1GktJg==}
@@ -1974,9 +1977,9 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@automerge/automerge-repo-storage-nodefs@2.5.3':
+  '@automerge/automerge-repo-storage-nodefs@2.5.6':
     dependencies:
-      '@automerge/automerge-repo': 2.5.3
+      '@automerge/automerge-repo': 2.5.6
       rimraf: 5.0.10
     transitivePeerDependencies:
       - supports-color
