@@ -372,8 +372,7 @@ fn is_component_fn_pointer_argument(file: &SourceFile, token_index: usize) -> bo
 
 fn scan_past_generic_args(file: &SourceFile, lt_index: usize) -> Option<usize> {
     let mut depth = 0usize;
-    for index in lt_index..file.tokens.len() {
-        let token = &file.tokens[index];
+    for (index, token) in file.tokens.iter().enumerate().skip(lt_index) {
         if is_trivia_token(&token.kind) {
             continue;
         }

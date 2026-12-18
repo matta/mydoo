@@ -6,13 +6,8 @@
   "priority": 9,
   "created_at": "2026-03-04T03:24:17.674434766+00:00",
   "modified_at": "2026-03-04T21:17:42.225849388+00:00",
-  "needs": [
-    "issue-sbm9yw59i5z"
-  ],
-  "tags": [
-    "task",
-    "ui"
-  ]
+  "needs": ["issue-sbm9yw59i5z"],
+  "tags": ["task", "ui"],
 }
 ---
 

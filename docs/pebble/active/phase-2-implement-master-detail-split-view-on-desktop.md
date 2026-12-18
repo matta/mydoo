@@ -6,14 +6,8 @@
   "priority": 10,
   "created_at": "2026-03-04T04:44:50.285950062+00:00",
   "modified_at": "2026-03-04T15:18:23.396544570+00:00",
-  "needs": [
-    "issue-zso28ewo1in",
-    "issue-g55zulfx3k4"
-  ],
-  "tags": [
-    "task",
-    "ui"
-  ]
+  "needs": ["issue-zso28ewo1in", "issue-g55zulfx3k4"],
+  "tags": ["task", "ui"],
 }
 ---
 

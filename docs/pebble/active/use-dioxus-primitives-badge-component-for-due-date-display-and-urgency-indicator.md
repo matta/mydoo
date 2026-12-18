@@ -6,10 +6,7 @@
   "priority": 40,
   "created_at": "2026-03-02T14:59:35.949369190+00:00",
   "modified_at": "2026-03-03T02:58:30.941834820+00:00",
-  "tags": [
-    "task",
-    "deferred"
-  ]
+  "tags": ["task", "deferred"],
 }
 ---
 

@@ -6,14 +6,8 @@
   "priority": 11,
   "created_at": "2026-03-04T06:25:32.369168914+00:00",
   "modified_at": "2026-03-04T15:18:23.408187338+00:00",
-  "needs": [
-    "issue-inpgsgs0urg",
-    "issue-g55zulfx3k4"
-  ],
-  "tags": [
-    "task",
-    "test"
-  ]
+  "needs": ["issue-inpgsgs0urg", "issue-g55zulfx3k4"],
+  "tags": ["task", "test"],
 }
 ---
 

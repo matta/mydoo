@@ -7,12 +7,8 @@
   "created_at": "2026-03-02T14:59:34.944530640+00:00",
   "modified_at": "2026-03-02T14:59:36.488139615+00:00",
   "resolved_at": "2026-03-02T14:59:34.950412163+00:00",
-  "needs": [
-    "issue-czs7wkcyev"
-  ],
-  "tags": [
-    "task"
-  ]
+  "needs": ["issue-czs7wkcyev"],
+  "tags": ["task"],
 }
 ---
 
