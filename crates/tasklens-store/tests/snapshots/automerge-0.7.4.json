@@ -1,0 +1,120 @@
+{
+  "metadata": {
+    "automerge_url": "automerge:2XDdG6p7JN1JvBy9Sp9zzaJNzfQY"
+  },
+  "places": {
+    "castle": {
+      "hours": "{\"mode\":\"always_open\"}",
+      "id": "castle",
+      "includedPlaces": [],
+      "name": "Castle"
+    }
+  },
+  "rootTaskIds": ["keep", "feast", "bard"],
+  "tasks": {
+    "bard": {
+      "childTaskIds": [],
+      "creditIncrement": 0.5,
+      "credits": 0.0,
+      "creditsTimestamp": 0,
+      "desiredCredits": 1.0,
+      "id": "bard",
+      "importance": 0.5,
+      "isAcknowledged": false,
+      "isSequential": false,
+      "notes": "",
+      "priorityTimestamp": 0,
+      "schedule": {
+        "leadTime": 28800000,
+        "type": "Once"
+      },
+      "status": "Pending",
+      "title": "Hire a bard"
+    },
+    "feast": {
+      "childTaskIds": [],
+      "creditIncrement": 0.5,
+      "credits": 0.0,
+      "creditsTimestamp": 0,
+      "desiredCredits": 1.0,
+      "id": "feast",
+      "importance": 0.5,
+      "isAcknowledged": false,
+      "isSequential": false,
+      "notes": "",
+      "priorityTimestamp": 0,
+      "repeatConfig": {
+        "frequency": "weekly",
+        "interval": 2
+      },
+      "schedule": {
+        "lastDone": 1790000000000,
+        "leadTime": 86400000,
+        "type": "Routinely"
+      },
+      "status": "Pending",
+      "title": "Plan the feast"
+    },
+    "gate": {
+      "childTaskIds": [],
+      "creditIncrement": 0.5,
+      "credits": 0.0,
+      "creditsTimestamp": 0,
+      "desiredCredits": 1.0,
+      "id": "gate",
+      "importance": 0.5,
+      "isAcknowledged": false,
+      "isSequential": false,
+      "notes": "",
+      "parentId": "keep",
+      "priorityTimestamp": 0,
+      "schedule": {
+        "leadTime": 28800000,
+        "type": "Once"
+      },
+      "status": "Done",
+      "title": "Oil the gate 🏰"
+    },
+    "keep": {
+      "childTaskIds": ["roof", "gate"],
+      "creditIncrement": 0.5,
+      "credits": 1.25,
+      "creditsTimestamp": 0,
+      "desiredCredits": 2.0,
+      "id": "keep",
+      "importance": 0.5,
+      "isAcknowledged": false,
+      "isSequential": true,
+      "notes": "Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. Ask the mason about stone. Señor Núñez knows one. ",
+      "placeId": "castle",
+      "priorityTimestamp": 0,
+      "schedule": {
+        "leadTime": 28800000,
+        "type": "Once"
+      },
+      "status": "Pending",
+      "title": "Repair the keep"
+    },
+    "roof": {
+      "childTaskIds": [],
+      "creditIncrement": 0.5,
+      "credits": 0.0,
+      "creditsTimestamp": 0,
+      "desiredCredits": 1.0,
+      "id": "roof",
+      "importance": 1.0,
+      "isAcknowledged": false,
+      "isSequential": false,
+      "notes": "",
+      "parentId": "keep",
+      "priorityTimestamp": 0,
+      "schedule": {
+        "dueDate": 1800000000000,
+        "leadTime": 28800000,
+        "type": "DueDate"
+      },
+      "status": "Pending",
+      "title": "Patch the roof before winter"
+    }
+  }
+}
