@@ -73,6 +73,14 @@
     },
 
     {
+      // Dioxus crates are released together, so update them in one PR. Merging
+      // them separately would leave mismatched versions on `main`.
+      // dioxus-primitives has its own repository and versions, so leave it out.
+      matchManagers: ["cargo"],
+      matchPackageNames: ["dioxus", "dioxus-*", "!dioxus-primitives"],
+      groupName: "dioxus",
+    },
+    {
       // Pinned to 0.3.x on purpose, for automerge's WASM build.
       // See docs/design/getrandom-version-pinning.md.
       matchManagers: ["cargo"],
