@@ -1,0 +1,43 @@
+---
+{
+  "id": "issue-1cc4etbj",
+  "title": "Finish rolling out Renovate auto-merge through Trunk",
+  "status": "todo",
+  "priority": 2,
+  "created_at": "2026-12-18T06:07:35.834701+00:00",
+  "tags": [
+    "ci",
+    "dependencies"
+  ]
+}
+---
+
+## Goal
+
+Renovate labels safe dependency PRs `trunk-merge-queue-submit`, and Trunk merges them once CI passes. Renovate becomes the only bot that opens dependency PRs. The config and its reasons are in #735 and in the comments in `renovate.json5`.
+
+## Decisions already made
+
+- The label counts as approval. No approving review is needed.
+- Updates that need a manual merge still open as PRs on their own. They do not wait for approval on the Dependency Dashboard.
+- `automerge` and `autosurgeon` patches merge automatically. Their 0.x minors do not.
+
+## State on 2026-12-18
+
+- #735 (config) and #736 (saved-document test) are open and passed CI. Matt merges them.
+- The label exists on GitHub. It is also on #647, but that PR was already submitted by comment, so it does not prove that the label works.
+
+## Tasks
+
+- [ ] Finish `issue-mcfbfezr` (the `Cargo.lock` check) before #735 merges, if possible. Auto-merging makes that clash more likely.
+- [ ] Merge #736, ideally before taking `automerge` 0.12.
+- [ ] Test the label by adding it to #735 instead of commenting `/trunk merge`. If Trunk ignores it, check label submission in Trunk's queue settings, which only Matt can open.
+- [ ] After #735 merges, turn off Dependabot security updates but keep alerts on, because Renovate reads them: `gh api -X DELETE repos/matta/mydoo/automated-security-fixes`. Then close #640 and #667 if they are still open.
+- [ ] Check that Renovate opens its weekly lockfile PR. None has opened since March 2, most likely because its 10 PR slots were full. #735 exempts it from that limit and puts it first in line.
+- [ ] After the first lockfile PR merges, check that it includes the fixes from Dependabot's #654 and #682, then close them.
+- [ ] Watch the first Renovate PRs:
+  - Trunk may ignore labels added by a bot. Its docs don't say.
+  - GitHub Actions digest updates must not stay under "Pending Status Checks" on the dashboard (#63) forever. GitHub's rate limit blocked those lookups in the dry run, so only simulated updates were tested. `dtolnay/rust-toolchain@stable` and `trunk-io/analytics-uploader@main` are the likeliest to get stuck, because they follow branches rather than versions.
+  - A PR with a major or 0.x minor update must not get the label.
+
+To stop auto-merging at any time, turn off label submission in Trunk.
