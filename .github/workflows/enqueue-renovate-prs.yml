@@ -5,6 +5,10 @@ name: Enqueue Renovate PRs
 # so Renovate marks safe PRs with `renovate-merge-queue` and this workflow
 # enqueues them using a scoped v2 API key.
 #
+# Because this triggers on `workflow_run` completion of `CI`, a PR that
+# receives `renovate-merge-queue` after `CI` already finished will not be
+# enqueued until `CI` re-runs (or someone rebases / comments `/trunk merge`).
+#
 # To stop auto-enqueuing Renovate PRs at any time, disable this workflow in
 # GitHub Actions.
 on:
@@ -19,14 +23,22 @@ permissions:
 jobs:
   enqueue:
     name: Submit Renovate PR to Trunk Merge Queue
+    # Filter to Renovate's `renovate/` branch prefix (which also covers
+    # `renovate/breaking-*` and `renovate/lock-file-maintenance`) so human PRs
+    # do not boot a runner or receive `TRUNK_MERGE_QUEUE_API_KEY`, while manual
+    # CI re-runs on Renovate branches still qualify.
     if: >
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'renovate/')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout default branch
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6

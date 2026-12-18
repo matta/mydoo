@@ -1,15 +1,39 @@
+import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const RENOVATE_BOT_LOGIN = "renovate[bot]";
 export const RENOVATE_MERGE_QUEUE_LABEL = "renovate-merge-queue";
+export const DEFAULT_ALLOWED_BASE_BRANCHES: readonly string[] = ["main"];
 
 const GITHUB_API_BASE = "https://api.github.com";
 const TRUNK_API_BASE = "https://api.trunk.io";
+const GITHUB_USER_AGENT = "mydoo-enqueue-renovate-pr";
+const DEFAULT_REQUEST_TIMEOUT_MS = 15_000;
+const DEFAULT_RETRY_DELAYS_MS: readonly number[] = [1_000, 2_000, 4_000];
+const MAX_ERROR_BODY_LENGTH = 1_000;
+const MAX_MERGE_QUEUE_PAGES = 20;
+const RETRYABLE_HTTP_STATUSES = new Set([429, 502, 503, 504]);
 
 export type FetchLike = (
   input: string,
   init?: RequestInit,
 ) => Promise<Response>;
+
+export type SleepLike = (ms: number) => Promise<void>;
+
+export interface HttpClientConfig {
+  fetchFn: FetchLike;
+  sleepFn: SleepLike;
+  requestTimeoutMs: number;
+  retryDelaysMs: readonly number[];
+}
+
+export interface HttpClientOverrides {
+  fetchFn?: FetchLike | undefined;
+  sleepFn?: SleepLike | undefined;
+  requestTimeoutMs?: number | undefined;
+  retryDelaysMs?: readonly number[] | undefined;
+}
 
 export interface GitHubPullRequest {
   number: number;
@@ -17,7 +41,7 @@ export interface GitHubPullRequest {
   draft: boolean;
   authorLogin: string;
   headSha: string;
-  headRepoFullName: string | null;
+  headRepoFullName: string | undefined;
   baseRef: string;
   labels: string[];
 }
@@ -31,7 +55,7 @@ export interface TrunkMergeQueue {
 
 export interface TrunkMergeQueueList {
   data: TrunkMergeQueue[];
-  nextCursor: string | null;
+  nextCursor: string | undefined;
   hasMore: boolean;
 }
 
@@ -43,14 +67,44 @@ export interface EnqueueOptions {
   githubToken: string;
   trunkApiKey: string;
   requiredLabel?: string;
+  allowedBaseBranches?: readonly string[];
   fetchFn?: FetchLike;
+  sleepFn?: SleepLike;
+  requestTimeoutMs?: number;
+  retryDelaysMs?: readonly number[];
   log?: (message: string) => void;
 }
 
+export interface EnqueuePrResult {
+  status: "enqueued" | "already_enqueued";
+  prNumber: number;
+  queueId: string;
+}
+
 export type EnqueueOutcome =
-  | { status: "enqueued"; prNumber: number; queueId: string }
-  | { status: "already_enqueued"; prNumber: number; queueId: string }
+  | { status: "enqueued"; results: EnqueuePrResult[]; skipped: string[] }
   | { status: "skipped"; reason: string };
+
+function assertNever(value: never): never {
+  throw new Error(`Unexpected value: ${String(value)}`);
+}
+
+function defaultSleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function createHttpConfig(
+  overrides: HttpClientOverrides = {},
+): HttpClientConfig {
+  return {
+    fetchFn: overrides.fetchFn ?? fetch,
+    sleepFn: overrides.sleepFn ?? defaultSleep,
+    requestTimeoutMs: overrides.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS,
+    retryDelaysMs: overrides.retryDelaysMs ?? DEFAULT_RETRY_DELAYS_MS,
+  };
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -59,25 +113,42 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function getString(
   record: Record<string, unknown>,
   key: string,
-): string | null {
+): string | undefined {
   const value = record[key];
-  return typeof value === "string" ? value : null;
+  return typeof value === "string" ? value : undefined;
 }
 
 function getNumber(
   record: Record<string, unknown>,
   key: string,
-): number | null {
+): number | undefined {
   const value = record[key];
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 function getBoolean(
   record: Record<string, unknown>,
   key: string,
-): boolean | null {
+): boolean | undefined {
   const value = record[key];
-  return typeof value === "boolean" ? value : null;
+  return typeof value === "boolean" ? value : undefined;
+}
+
+function parseRepositoryOwner(repository: string): string {
+  const parts = repository.split("/");
+  const [owner, repo] = parts;
+  if (
+    parts.length !== 2 ||
+    owner === undefined ||
+    owner === "" ||
+    repo === undefined ||
+    repo === ""
+  ) {
+    throw new Error(`Invalid GITHUB_REPOSITORY format: ${repository}`);
+  }
+  return owner;
 }
 
 /**
@@ -93,24 +164,35 @@ export function normalizeRepoUrl(url: string): string {
 }
 
 /**
- * Parses `github.event.workflow_run.pull_requests` JSON into PR numbers.
+ * Parses `github.event.workflow_run.pull_requests` JSON into deduplicated
+ * positive integer PR numbers. Treats empty or `"null"` payloads as `[]`.
  */
 export function parseWorkflowRunPullRequestNumbers(rawJson: string): number[] {
   const trimmed = rawJson.trim();
-  if (trimmed === "") {
+  if (trimmed === "" || trimmed === "null") {
     return [];
   }
   const parsed: unknown = JSON.parse(trimmed);
+  if (parsed === null) {
+    return [];
+  }
   if (!Array.isArray(parsed)) {
     throw new Error("WORKFLOW_RUN_PULL_REQUESTS_JSON must be a JSON array");
   }
+  const seen = new Set<number>();
   const numbers: number[] = [];
   for (const item of parsed) {
     if (!isRecord(item)) {
       continue;
     }
     const prNumber = getNumber(item, "number");
-    if (prNumber !== null && Number.isInteger(prNumber) && prNumber > 0) {
+    if (
+      prNumber !== undefined &&
+      Number.isInteger(prNumber) &&
+      prNumber > 0 &&
+      !seen.has(prNumber)
+    ) {
+      seen.add(prNumber);
       numbers.push(prNumber);
     }
   }
@@ -119,7 +201,8 @@ export function parseWorkflowRunPullRequestNumbers(rawJson: string): number[] {
 
 /**
  * Parses a GitHub REST API pull request payload into the fields needed for
- * eligibility checks.
+ * eligibility checks. Fails closed if required fields (including `draft`) are
+ * missing or invalid.
  */
 export function parseGitHubPullRequest(payload: unknown): GitHubPullRequest {
   if (!isRecord(payload)) {
@@ -127,22 +210,27 @@ export function parseGitHubPullRequest(payload: unknown): GitHubPullRequest {
   }
   const number = getNumber(payload, "number");
   const state = getString(payload, "state");
-  const draft = getBoolean(payload, "draft") ?? false;
-  const user = isRecord(payload.user) ? payload.user : null;
-  const authorLogin = user ? getString(user, "login") : null;
-  const head = isRecord(payload.head) ? payload.head : null;
-  const headSha = head ? getString(head, "sha") : null;
-  const headRepo = head && isRecord(head.repo) ? head.repo : null;
-  const headRepoFullName = headRepo ? getString(headRepo, "full_name") : null;
-  const base = isRecord(payload.base) ? payload.base : null;
-  const baseRef = base ? getString(base, "ref") : null;
+  const draft = getBoolean(payload, "draft");
+  const user = isRecord(payload.user) ? payload.user : undefined;
+  const authorLogin = user ? getString(user, "login") : undefined;
+  const head = isRecord(payload.head) ? payload.head : undefined;
+  const headSha = head ? getString(head, "sha") : undefined;
+  const headRepo = head && isRecord(head.repo) ? head.repo : undefined;
+  const headRepoFullName = headRepo
+    ? getString(headRepo, "full_name")
+    : undefined;
+  const base = isRecord(payload.base) ? payload.base : undefined;
+  const baseRef = base ? getString(base, "ref") : undefined;
 
   if (
-    number === null ||
-    state === null ||
-    authorLogin === null ||
-    headSha === null ||
-    baseRef === null
+    number === undefined ||
+    !Number.isInteger(number) ||
+    number <= 0 ||
+    state === undefined ||
+    draft === undefined ||
+    authorLogin === undefined ||
+    headSha === undefined ||
+    baseRef === undefined
   ) {
     throw new Error("GitHub PR payload is missing required fields");
   }
@@ -152,7 +240,7 @@ export function parseGitHubPullRequest(payload: unknown): GitHubPullRequest {
     for (const label of payload.labels) {
       if (isRecord(label)) {
         const name = getString(label, "name");
-        if (name !== null) {
+        if (name !== undefined) {
           labels.push(name);
         }
       }
@@ -180,14 +268,9 @@ export function parseMergeQueueList(payload: unknown): TrunkMergeQueueList {
   }
   const hasMore = getBoolean(payload, "hasMore");
   const rawCursor = payload.nextCursor;
-  const nextCursor =
-    typeof rawCursor === "string"
-      ? rawCursor
-      : rawCursor === null || rawCursor === undefined
-        ? null
-        : null;
+  const nextCursor = typeof rawCursor === "string" ? rawCursor : undefined;
 
-  if (hasMore === null) {
+  if (hasMore === undefined) {
     throw new Error("Trunk merge queue list response is missing hasMore");
   }
 
@@ -201,10 +284,10 @@ export function parseMergeQueueList(payload: unknown): TrunkMergeQueueList {
     const repositoryUrl = getString(item, "repositoryUrl");
     const pullRequestsUrl = getString(item, "pullRequestsUrl");
     if (
-      id !== null &&
-      targetBranch !== null &&
-      repositoryUrl !== null &&
-      pullRequestsUrl !== null
+      id !== undefined &&
+      targetBranch !== undefined &&
+      repositoryUrl !== undefined &&
+      pullRequestsUrl !== undefined
     ) {
       data.push({ id, targetBranch, repositoryUrl, pullRequestsUrl });
     }
@@ -213,7 +296,7 @@ export function parseMergeQueueList(payload: unknown): TrunkMergeQueueList {
   return { data, nextCursor, hasMore };
 }
 
-function parseTrunkErrorCode(bodyText: string): string | null {
+function parseTrunkErrorCode(bodyText: string): string | undefined {
   try {
     const parsed: unknown = JSON.parse(bodyText);
     if (isRecord(parsed) && isRecord(parsed.error)) {
@@ -222,7 +305,22 @@ function parseTrunkErrorCode(bodyText: string): string | null {
   } catch {
     // Trunk edge errors (e.g. 401/403/429/503) may not be JSON envelopes.
   }
-  return null;
+  return undefined;
+}
+
+function getRequestIdNote(response: Response): string {
+  const requestId =
+    response.headers.get("x-request-id") ??
+    response.headers.get("x-github-request-id");
+  return requestId ? ` (request-id: ${requestId})` : "";
+}
+
+function truncateBody(bodyText: string): string {
+  const compact = bodyText.trim();
+  if (compact.length <= MAX_ERROR_BODY_LENGTH) {
+    return compact;
+  }
+  return `${compact.slice(0, MAX_ERROR_BODY_LENGTH)}...`;
 }
 
 function formatHttpError(
@@ -230,30 +328,84 @@ function formatHttpError(
   response: Response,
   bodyText: string,
 ): string {
-  const requestId = response.headers.get("x-request-id");
-  const requestIdNote = requestId ? ` (x-request-id: ${requestId})` : "";
-  const compactBody = bodyText.trim();
-  return `${service} returned HTTP ${response.status}${requestIdNote}: ${compactBody}`;
+  return `${service} returned HTTP ${response.status}${getRequestIdNote(response)}: ${truncateBody(bodyText)}`;
+}
+
+function parseJsonResponse(
+  service: string,
+  response: Response,
+  bodyText: string,
+): unknown {
+  try {
+    return JSON.parse(bodyText);
+  } catch (error: unknown) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `${service} returned invalid JSON on HTTP ${response.status}${getRequestIdNote(response)}: ${detail}`,
+    );
+  }
+}
+
+/**
+ * Executes an HTTP request with a per-attempt timeout and bounded exponential
+ * backoff on transient status codes (`429`, `502`, `503`, `504`). Network
+ * errors are retried only when `retryNetworkErrors` is true (idempotent GETs).
+ */
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit,
+  http: HttpClientConfig,
+  retryNetworkErrors: boolean,
+): Promise<{ response: Response; bodyText: string }> {
+  for (let attempt = 0; ; attempt++) {
+    const retryDelayMs = http.retryDelaysMs[attempt];
+    try {
+      const response = await http.fetchFn(url, {
+        ...init,
+        signal: AbortSignal.timeout(http.requestTimeoutMs),
+      });
+      const bodyText = await response.text();
+      if (
+        RETRYABLE_HTTP_STATUSES.has(response.status) &&
+        retryDelayMs !== undefined
+      ) {
+        await http.sleepFn(retryDelayMs);
+        continue;
+      }
+      return { response, bodyText };
+    } catch (error: unknown) {
+      if (retryNetworkErrors && retryDelayMs !== undefined) {
+        await http.sleepFn(retryDelayMs);
+        continue;
+      }
+      throw error;
+    }
+  }
 }
 
 async function fetchGitHubJson(
   url: string,
   githubToken: string,
-  fetchFn: FetchLike,
+  http: HttpClientConfig,
 ): Promise<unknown> {
-  const response = await fetchFn(url, {
-    method: "GET",
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${githubToken}`,
-      "X-GitHub-Api-Version": "2022-11-28",
+  const { response, bodyText } = await fetchWithRetry(
+    url,
+    {
+      method: "GET",
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${githubToken}`,
+        "User-Agent": GITHUB_USER_AGENT,
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
     },
-  });
-  const bodyText = await response.text();
+    http,
+    true,
+  );
   if (!response.ok) {
     throw new Error(formatHttpError("GitHub API", response, bodyText));
   }
-  return JSON.parse(bodyText);
+  return parseJsonResponse("GitHub API", response, bodyText);
 }
 
 /**
@@ -267,34 +419,33 @@ export async function resolveCandidatePullRequests(
   headSha: string,
   workflowRunPullRequestNumbers: number[],
   githubToken: string,
-  fetchFn: FetchLike,
+  http: HttpClientConfig,
 ): Promise<GitHubPullRequest[]> {
+  const owner = parseRepositoryOwner(repository);
+
   if (workflowRunPullRequestNumbers.length > 0) {
+    const uniqueNumbers = [...new Set(workflowRunPullRequestNumbers)];
     const prs: GitHubPullRequest[] = [];
-    for (const prNumber of workflowRunPullRequestNumbers) {
+    for (const prNumber of uniqueNumbers) {
       const payload = await fetchGitHubJson(
         `${GITHUB_API_BASE}/repos/${repository}/pulls/${prNumber}`,
         githubToken,
-        fetchFn,
+        http,
       );
       prs.push(parseGitHubPullRequest(payload));
     }
     return prs;
   }
 
-  const slashIndex = repository.indexOf("/");
-  if (slashIndex <= 0) {
-    throw new Error(`Invalid GITHUB_REPOSITORY format: ${repository}`);
-  }
-  const owner = repository.slice(0, slashIndex);
   const query = new URLSearchParams({
     state: "open",
     head: `${owner}:${headBranch}`,
+    per_page: "100",
   });
   const payload = await fetchGitHubJson(
     `${GITHUB_API_BASE}/repos/${repository}/pulls?${query.toString()}`,
     githubToken,
-    fetchFn,
+    http,
   );
   if (!Array.isArray(payload)) {
     throw new Error("GitHub PR list payload is not an array");
@@ -311,14 +462,15 @@ export async function resolveCandidatePullRequests(
 
 /**
  * Checks whether a PR is eligible to be submitted to the Trunk merge queue.
- * Returns `null` when eligible, or a human-readable skip reason otherwise.
+ * Returns `undefined` when eligible, or a human-readable skip reason otherwise.
  */
 export function getIneligibilityReason(
   pr: GitHubPullRequest,
   repository: string,
   headSha: string,
   requiredLabel: string,
-): string | null {
+  allowedBaseBranches: readonly string[] = DEFAULT_ALLOWED_BASE_BRANCHES,
+): string | undefined {
   if (pr.state !== "open") {
     return `PR #${pr.number} is not open (state=${pr.state})`;
   }
@@ -329,18 +481,25 @@ export function getIneligibilityReason(
     return `PR #${pr.number} author is ${pr.authorLogin}, not ${RENOVATE_BOT_LOGIN}`;
   }
   if (
-    pr.headRepoFullName === null ||
+    pr.headRepoFullName === undefined ||
     pr.headRepoFullName.toLowerCase() !== repository.toLowerCase()
   ) {
     return `PR #${pr.number} head repository (${pr.headRepoFullName ?? "unknown"}) does not match ${repository}`;
   }
+  if (!allowedBaseBranches.includes(pr.baseRef)) {
+    return `PR #${pr.number} targets '${pr.baseRef}', not an allowed merge queue branch (${allowedBaseBranches.join(", ")})`;
+  }
   if (pr.headSha !== headSha) {
     return `PR #${pr.number} head SHA moved from ${headSha} to ${pr.headSha}`;
   }
-  if (!pr.labels.includes(requiredLabel)) {
+  const normalizedLabel = requiredLabel.toLowerCase();
+  const hasLabel = pr.labels.some(
+    (label) => label.toLowerCase() === normalizedLabel,
+  );
+  if (!hasLabel) {
     return `PR #${pr.number} does not have label '${requiredLabel}'`;
   }
-  return null;
+  return undefined;
 }
 
 /**
@@ -351,17 +510,18 @@ export async function findMergeQueue(
   repository: string,
   targetBranch: string,
   trunkApiKey: string,
-  fetchFn: FetchLike,
+  httpOverrides: HttpClientOverrides = {},
 ): Promise<TrunkMergeQueue> {
+  const http = createHttpConfig(httpOverrides);
   const expectedRepoUrl = normalizeRepoUrl(`https://github.com/${repository}`);
-  let cursor: string | null = null;
+  let cursor: string | undefined;
 
-  for (let page = 0; page < 20; page++) {
+  for (let page = 0; page < MAX_MERGE_QUEUE_PAGES; page++) {
     const params = new URLSearchParams({ limit: "100" });
-    if (cursor !== null) {
+    if (cursor !== undefined) {
       params.set("cursor", cursor);
     }
-    const response = await fetchFn(
+    const { response, bodyText } = await fetchWithRetry(
       `${TRUNK_API_BASE}/v2/merge-queues?${params.toString()}`,
       {
         method: "GET",
@@ -369,13 +529,16 @@ export async function findMergeQueue(
           Authorization: `Bearer ${trunkApiKey}`,
         },
       },
+      http,
+      true,
     );
-    const bodyText = await response.text();
     if (!response.ok) {
       throw new Error(formatHttpError("Trunk API", response, bodyText));
     }
 
-    const list = parseMergeQueueList(JSON.parse(bodyText));
+    const list = parseMergeQueueList(
+      parseJsonResponse("Trunk API", response, bodyText),
+    );
     for (const queue of list.data) {
       if (
         normalizeRepoUrl(queue.repositoryUrl) === expectedRepoUrl &&
@@ -385,15 +548,38 @@ export async function findMergeQueue(
       }
     }
 
-    if (!list.hasMore || list.nextCursor === null) {
-      break;
+    if (!list.hasMore) {
+      throw new Error(
+        `No Trunk merge queue found for ${expectedRepoUrl} targeting '${targetBranch}'`,
+      );
+    }
+    if (list.nextCursor === undefined || list.nextCursor === "") {
+      throw new Error(
+        "Trunk API returned hasMore=true without a valid nextCursor",
+      );
     }
     cursor = list.nextCursor;
   }
 
   throw new Error(
-    `No Trunk merge queue found for ${expectedRepoUrl} targeting '${targetBranch}'`,
+    `Exceeded ${MAX_MERGE_QUEUE_PAGES} pages while listing Trunk merge queues for ${expectedRepoUrl} targeting '${targetBranch}'`,
   );
+}
+
+/**
+ * Resolves a Trunk queue's `pullRequestsUrl` against `TRUNK_API_BASE`,
+ * rejecting cross-origin or protocol-relative paths.
+ */
+export function resolvePullRequestsEndpoint(queue: TrunkMergeQueue): string {
+  const fallback = `${TRUNK_API_BASE}/v2/merge-queues/${encodeURIComponent(queue.id)}/pull-requests`;
+  if (
+    !queue.pullRequestsUrl.startsWith("/") ||
+    queue.pullRequestsUrl.startsWith("//")
+  ) {
+    return fallback;
+  }
+  const resolved = new URL(queue.pullRequestsUrl, TRUNK_API_BASE);
+  return resolved.origin === TRUNK_API_BASE ? resolved.href : fallback;
 }
 
 /**
@@ -405,20 +591,23 @@ export async function submitPullRequestToQueue(
   queue: TrunkMergeQueue,
   prNumber: number,
   trunkApiKey: string,
-  fetchFn: FetchLike,
+  httpOverrides: HttpClientOverrides = {},
 ): Promise<"enqueued" | "already_enqueued"> {
-  const path = queue.pullRequestsUrl.startsWith("/")
-    ? queue.pullRequestsUrl
-    : `/v2/merge-queues/${encodeURIComponent(queue.id)}/pull-requests`;
-  const response = await fetchFn(`${TRUNK_API_BASE}${path}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${trunkApiKey}`,
-      "Content-Type": "application/json",
+  const http = createHttpConfig(httpOverrides);
+  const endpoint = resolvePullRequestsEndpoint(queue);
+  const { response, bodyText } = await fetchWithRetry(
+    endpoint,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${trunkApiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ number: prNumber }),
     },
-    body: JSON.stringify({ number: prNumber }),
-  });
-  const bodyText = await response.text();
+    http,
+    false,
+  );
 
   if (response.ok) {
     return "enqueued";
@@ -435,15 +624,22 @@ export async function submitPullRequestToQueue(
 }
 
 /**
- * Evaluates the pull request associated with a passing CI workflow run and
- * submits it to the Trunk merge queue when eligible.
+ * Evaluates pull requests associated with a passing CI workflow run and
+ * submits every eligible Renovate PR to its matching Trunk merge queue.
  */
 export async function enqueueEligibleRenovatePr(
   options: EnqueueOptions,
 ): Promise<EnqueueOutcome> {
-  const fetchFn = options.fetchFn ?? fetch;
+  const http = createHttpConfig({
+    fetchFn: options.fetchFn,
+    sleepFn: options.sleepFn,
+    requestTimeoutMs: options.requestTimeoutMs,
+    retryDelaysMs: options.retryDelaysMs,
+  });
   const log = options.log ?? console.log;
   const requiredLabel = options.requiredLabel ?? RENOVATE_MERGE_QUEUE_LABEL;
+  const allowedBaseBranches =
+    options.allowedBaseBranches ?? DEFAULT_ALLOWED_BASE_BRANCHES;
 
   const candidates = await resolveCandidatePullRequests(
     options.repository,
@@ -451,7 +647,7 @@ export async function enqueueEligibleRenovatePr(
     options.headSha,
     options.workflowRunPullRequestNumbers,
     options.githubToken,
-    fetchFn,
+    http,
   );
 
   if (candidates.length === 0) {
@@ -460,7 +656,7 @@ export async function enqueueEligibleRenovatePr(
     return { status: "skipped", reason };
   }
 
-  let eligiblePr: GitHubPullRequest | null = null;
+  const eligiblePrs: GitHubPullRequest[] = [];
   const skipReasons: string[] = [];
   for (const pr of candidates) {
     const reason = getIneligibilityReason(
@@ -468,15 +664,16 @@ export async function enqueueEligibleRenovatePr(
       options.repository,
       options.headSha,
       requiredLabel,
+      allowedBaseBranches,
     );
-    if (reason === null) {
-      eligiblePr = pr;
-      break;
+    if (reason === undefined) {
+      eligiblePrs.push(pr);
+    } else {
+      skipReasons.push(reason);
     }
-    skipReasons.push(reason);
   }
 
-  if (eligiblePr === null) {
+  if (eligiblePrs.length === 0) {
     const reason = skipReasons.join("; ");
     log(`Skipping: ${reason}.`);
     return { status: "skipped", reason };
@@ -488,34 +685,54 @@ export async function enqueueEligibleRenovatePr(
     );
   }
 
-  const queue = await findMergeQueue(
-    options.repository,
-    eligiblePr.baseRef,
-    options.trunkApiKey,
-    fetchFn,
-  );
-  const submitStatus = await submitPullRequestToQueue(
-    queue,
-    eligiblePr.number,
-    options.trunkApiKey,
-    fetchFn,
-  );
+  const queueCache = new Map<string, TrunkMergeQueue>();
+  const results: EnqueuePrResult[] = [];
+  for (const pr of eligiblePrs) {
+    let queue = queueCache.get(pr.baseRef);
+    if (queue === undefined) {
+      queue = await findMergeQueue(
+        options.repository,
+        pr.baseRef,
+        options.trunkApiKey,
+        http,
+      );
+      queueCache.set(pr.baseRef, queue);
+    }
 
-  if (submitStatus === "already_enqueued") {
-    log(
-      `PR #${eligiblePr.number} is already enqueued in Trunk merge queue ${queue.id}.`,
+    const submitStatus = await submitPullRequestToQueue(
+      queue,
+      pr.number,
+      options.trunkApiKey,
+      http,
     );
-    return {
-      status: "already_enqueued",
-      prNumber: eligiblePr.number,
-      queueId: queue.id,
-    };
+
+    switch (submitStatus) {
+      case "already_enqueued":
+        log(
+          `PR #${pr.number} is already enqueued in Trunk merge queue ${queue.id}.`,
+        );
+        results.push({
+          status: "already_enqueued",
+          prNumber: pr.number,
+          queueId: queue.id,
+        });
+        break;
+      case "enqueued":
+        log(
+          `Submitted PR #${pr.number} to Trunk merge queue ${queue.id} (${queue.targetBranch}).`,
+        );
+        results.push({
+          status: "enqueued",
+          prNumber: pr.number,
+          queueId: queue.id,
+        });
+        break;
+      default:
+        assertNever(submitStatus);
+    }
   }
 
-  log(
-    `Submitted PR #${eligiblePr.number} to Trunk merge queue ${queue.id} (${queue.targetBranch}).`,
-  );
-  return { status: "enqueued", prNumber: eligiblePr.number, queueId: queue.id };
+  return { status: "enqueued", results, skipped: skipReasons };
 }
 
 function readRequiredEnv(name: string): string {
@@ -545,8 +762,19 @@ async function main(): Promise<void> {
   });
 }
 
-const entrypoint = process.argv[1];
-if (entrypoint && import.meta.url === pathToFileURL(entrypoint).href) {
+function isExecutedDirectly(): boolean {
+  const entrypoint = process.argv[1];
+  if (entrypoint === undefined) {
+    return false;
+  }
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(entrypoint)).href;
+  } catch {
+    return import.meta.url === pathToFileURL(entrypoint).href;
+  }
+}
+
+if (isExecutedDirectly()) {
   main().catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`Error: ${message}`);

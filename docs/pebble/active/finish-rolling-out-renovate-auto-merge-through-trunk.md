@@ -14,7 +14,7 @@
 
 ## Goal
 
-Renovate labels safe dependency PRs `renovate-merge-queue`. Once the `CI` workflow passes, `.github/workflows/enqueue-renovate-prs.yml` submits labeled Renovate PRs to the Trunk merge queue via Trunk API v2 (`TRUNK_MERGE_QUEUE_API_KEY`). Renovate becomes the only bot that opens dependency PRs. The config and its reasons are in #735 and in the comments in `renovate.json5`.
+Renovate labels safe dependency PRs `renovate-merge-queue`. Once the `CI` workflow passes, `.github/workflows/enqueue-renovate-prs.yml` submits labeled Renovate PRs targeting `main` to the Trunk merge queue via Trunk API v2 (`TRUNK_MERGE_QUEUE_API_KEY`). Renovate becomes the only bot that opens dependency PRs. The config and its reasons are in #735 and in the comments in `renovate.json5`.
 
 ## Decisions already made
 
@@ -24,19 +24,22 @@ Renovate labels safe dependency PRs `renovate-merge-queue`. Once the `CI` workfl
 
 ## State on 2026-12-18
 
-- #735 (config) and #736 (saved-document test) are open and passed CI. Matt merges them.
-- The label exists on GitHub. It is also on #647, but that PR was already submitted by comment, so it does not prove that the label works.
+- #735 (Renovate config), #736 (saved-document test), and `issue-mcfbfezr` (`Cargo.lock` check) are merged on `main`.
+- Confirmed on #749: Trunk rejects `trunk-merge-queue-submit` applied by `renovate[bot]` (`Only users that are a part of this repo's Trunk organization or have write permissions to the repo can submit a PR to the queue`) and strips the label.
+- Created the `renovate-merge-queue` label on GitHub for the post-CI Trunk v2 workflow (`chore/renovate-trunk-v2-enqueue`).
 
 ## Tasks
 
-- [ ] Finish `issue-mcfbfezr` (the `Cargo.lock` check) before #735 merges, if possible. Auto-merging makes that clash more likely.
-- [ ] Merge #736, ideally before taking `automerge` 0.12.
-- [ ] Create the `renovate-merge-queue` label on GitHub and store a scoped Trunk v2 API key (with only **Merge and cancel PRs** permission) in the `TRUNK_MERGE_QUEUE_API_KEY` repository secret.
-- [ ] After #735 merges, turn off Dependabot security updates but keep alerts on, because Renovate reads them: `gh api -X DELETE repos/matta/mydoo/automated-security-fixes`. Then close #640 and #667 if they are still open.
+- [x] Finish `issue-mcfbfezr` (the `Cargo.lock` check).
+- [x] Merge #735 and #736.
+- [x] Create the `renovate-merge-queue` label on GitHub.
+- [ ] Create a scoped Trunk v2 API key with only **Merge and cancel PRs** permission and store it in the `TRUNK_MERGE_QUEUE_API_KEY` repository secret.
+- [ ] Merge `chore/renovate-trunk-v2-enqueue` into `main` so `workflow_run` activates for `Enqueue Renovate PRs`.
+- [ ] Turn off Dependabot security updates while keeping alerts on, because Renovate reads them: `gh api -X DELETE repos/matta/mydoo/automated-security-fixes`. Then close #640 and #667 if they are still open.
 - [ ] Check that Renovate opens its weekly lockfile PR. None has opened since March 2, most likely because its 10 PR slots were full. #735 exempts it from that limit and puts it first in line.
 - [ ] After the first lockfile PR merges, check that it includes the fixes from Dependabot's #654 and #682, then close them.
-- [ ] Watch the first Renovate PRs:
-  - Confirmed on #749: Trunk rejects `trunk-merge-queue-submit` applied by `renovate[bot]` (`Only users that are a part of this repo's Trunk organization or have write permissions to the repo can submit a PR to the queue`) and removes the label. Verify that `Enqueue Renovate PRs` submits `renovate-merge-queue` PRs via Trunk API v2 once `CI` succeeds.
+- [ ] Watch the first Renovate PRs after `chore/renovate-trunk-v2-enqueue` merges:
+  - Verify that `Enqueue Renovate PRs` submits `renovate-merge-queue` PRs via Trunk API v2 once `CI` succeeds. (Any already-open Renovate PR whose `CI` already passed before receiving `renovate-merge-queue` will need a `CI` re-run, rebase, or `/trunk merge`.)
   - GitHub Actions digest updates must not stay under "Pending Status Checks" on the dashboard (#63) forever. GitHub's rate limit blocked those lookups in the dry run, so only simulated updates were tested. `dtolnay/rust-toolchain@stable` and `trunk-io/analytics-uploader@main` are the likeliest to get stuck, because they follow branches rather than versions.
   - A PR with a major or 0.x minor update must not get the label.
 
