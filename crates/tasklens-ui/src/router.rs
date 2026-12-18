@@ -41,6 +41,8 @@ impl FromStr for ViewContext {
     }
 }
 
+// Dioxus's `Routable` derive macro emits unreachable code in generated match arms on newer Rust toolchains.
+#[allow(unreachable_code)]
 #[derive(Clone, Routable, Debug, PartialEq)]
 pub(crate) enum Route {
     #[layout(AppNavBar)]
