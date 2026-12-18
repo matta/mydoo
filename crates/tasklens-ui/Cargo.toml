@@ -39,7 +39,7 @@ pollster = "=0.4.0"
 automerge-test = "=0.6.0"
 proptest-derive = "=0.8.0"
 tasklens-core = { path = "../tasklens-core", features = ["test-utils"] }
-dioxus-ssr = "=0.7.3"
+dioxus-ssr = "=0.7.10"
 pretty_assertions = "=1.4.1"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
