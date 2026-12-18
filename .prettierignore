@@ -20,6 +20,7 @@ tempcontext
 
 # Docs
 docs/.turbo/
+docs/pebble/
 
 # Logs
 *.log
