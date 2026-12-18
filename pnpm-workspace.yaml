@@ -7,7 +7,7 @@ packages:
 catalogs:
   default:
     "@automerge/automerge-repo": 2.5.3
-    "@automerge/automerge-repo-network-websocket": 2.5.3
+    "@automerge/automerge-repo-network-websocket": 2.5.6
     "@automerge/automerge-repo-storage-nodefs": 2.5.3
     "@biomejs/biome": 2.4.4
     "@commitlint/cli": 20.4.3
@@ -16,7 +16,7 @@ catalogs:
     "@playwright/test": 1.58.2
     "@types/node": 25.3.2
 
-    glob: 13.0.6
+    glob: 14.0.6
     husky: ^9.1.7
     knip: 5.84.1
     prettier: ^3.4.2
