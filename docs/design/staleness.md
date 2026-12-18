@@ -88,8 +88,8 @@ We introduce a new term, `StalenessFactor`, into **Pass 6 (Final Priority)**.
 
 ### 5.1 Definitions
 
-- **$T_{now}$**: The current system time.
-- **$T_{last}$**: The value of `Task.LastReviewTimestamp`.
+- $T_{now}$: The current system time.
+- $T_{last}$: The value of `Task.LastReviewTimestamp`.
 - **$\Delta t$ (Staleness Duration)**: The elapsed time since the task was last
   reviewed. $$\Delta t = \max(0, T_{now} - T_{last})$$
 
