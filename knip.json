@@ -6,7 +6,11 @@
   "workspaces": {
     ".": {},
     "scripts": {
-      "entry": ["check-dependency-health.ts", "sync-server.js"]
+      "entry": [
+        "check-dependency-health.ts",
+        "enqueue-renovate-pr.ts",
+        "sync-server.js"
+      ]
     }
   }
 }
