@@ -7,14 +7,16 @@
   "created_at": "2026-03-02T14:59:34.909902328+00:00",
   "modified_at": "2026-03-02T14:59:36.498079917+00:00",
   "resolved_at": "2026-03-02T14:59:34.915614318+00:00",
-  "needs":
-    [
-      "issue-b2r0izp6td",
-      "issue-czs7wkcyev",
-      "issue-ywcyd4k71g",
-      "issue-0716au3pra",
-    ],
-  "tags": ["epic", "refactor"],
+  "needs": [
+    "issue-b2r0izp6td",
+    "issue-czs7wkcyev",
+    "issue-ywcyd4k71g",
+    "issue-0716au3pra"
+  ],
+  "tags": [
+    "epic",
+    "refactor"
+  ]
 }
 ---
 

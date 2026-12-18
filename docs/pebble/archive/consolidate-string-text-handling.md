@@ -7,8 +7,12 @@
   "created_at": "2026-03-02T14:59:34.932830411+00:00",
   "modified_at": "2026-03-02T14:59:36.467654455+00:00",
   "resolved_at": "2026-03-02T14:59:34.938579094+00:00",
-  "needs": ["issue-b2r0izp6td"],
-  "tags": ["task"],
+  "needs": [
+    "issue-b2r0izp6td"
+  ],
+  "tags": [
+    "task"
+  ]
 }
 ---
 

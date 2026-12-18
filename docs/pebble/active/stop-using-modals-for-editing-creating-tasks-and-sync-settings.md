@@ -6,18 +6,19 @@
   "priority": 10,
   "created_at": "2026-03-02T14:59:35.748358745+00:00",
   "modified_at": "2026-03-04T15:18:23.419675683+00:00",
-  "needs":
-    [
-      "issue-sbm9yw59i5z",
-      "issue-zso28ewo1in",
-      "issue-7pvk6zui91c",
-      "issue-xqyyw005kvu",
-      "issue-0k9xospwk90",
-      "issue-fwv6hp4bx3w",
-      "issue-inpgsgs0urg",
-      "issue-g55zulfx3k4",
-    ],
-  "tags": ["task"],
+  "needs": [
+    "issue-sbm9yw59i5z",
+    "issue-zso28ewo1in",
+    "issue-7pvk6zui91c",
+    "issue-xqyyw005kvu",
+    "issue-0k9xospwk90",
+    "issue-fwv6hp4bx3w",
+    "issue-inpgsgs0urg",
+    "issue-g55zulfx3k4"
+  ],
+  "tags": [
+    "task"
+  ]
 }
 ---
 

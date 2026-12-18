@@ -5,6 +5,9 @@
   "status": "todo",
   "priority": 11,
   "created_at": "2026-03-04T15:18:15.407106359+00:00",
-  "tags": ["task", "test"],
+  "tags": [
+    "task",
+    "test"
+  ]
 }
 ---

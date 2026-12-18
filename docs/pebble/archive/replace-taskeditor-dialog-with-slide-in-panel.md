@@ -7,8 +7,13 @@
   "created_at": "2026-03-04T03:24:17.649745875+00:00",
   "modified_at": "2026-03-04T03:44:35.299802663+00:00",
   "resolved_at": "2026-03-04T03:44:35.299797405+00:00",
-  "needs": ["issue-sbm9yw59i5z"],
-  "tags": ["task", "ui"],
+  "needs": [
+    "issue-sbm9yw59i5z"
+  ],
+  "tags": [
+    "task",
+    "ui"
+  ]
 }
 ---
 
