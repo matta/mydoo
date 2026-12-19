@@ -46,7 +46,7 @@ send_wrapper = { version = "0.6", features = ["futures"] }
 
 [dev-dependencies]
 pollster = "=0.4.0"
-automerge-test = "=0.6.0"
+automerge-test = "=0.12.0"
 proptest-derive = "=0.8.0"
 tasklens-core = { path = "../tasklens-core", features = ["test-utils"] }
 
