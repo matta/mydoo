@@ -38,3 +38,6 @@ target/
 **/*.rs.bk
 debug/
 release/
+
+# Claude Code agent worktrees
+.claude/worktrees/
