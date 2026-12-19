@@ -22,7 +22,7 @@
   },
   "keywords": [],
   "license": "ISC",
-  "packageManager": "pnpm@10.34.9",
+  "packageManager": "pnpm@10.34.10",
   "private": true,
   "type": "module",
   "scripts": {
