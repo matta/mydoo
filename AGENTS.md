@@ -50,6 +50,16 @@ Use these documents to understand the system architecture and requirements:
   - **Protocol:** Summarize changes, confirm gates passed, state commit message.
 - **Verification:** ALWAYS verify `Exit Code` is `0` before claiming success.
 
+### Task Tracking (pebble)
+
+Tasks live in `docs/pebble/active/`. See the [pebble skill](.agent/skills/pebble/SKILL.md) for details.
+
+- **Create:** `pebble add "Title"`.
+- **Pick up:** `pebble show <id>`, or `pebble next` if no task was named.
+- **Out-of-scope findings:** Search first (`pebble search`), then file a task and carry on.
+- **Close:** The PR that finishes a task also runs `pebble update <id> --status done`.
+- **Hand off:** Before stopping with work unfinished, update the task's decisions, state, and next steps.
+
 ### Coding Guidelines
 
 - **TypeScript Strictness:** No `any`, no unsafe casting (`as`/`!`), exhaust all unions.
@@ -127,7 +137,7 @@ just dev  # Starts the Dioxus dev server with SPA routing support
 
 **MANDATORY WORKFLOW:**
 
-1. **File issues** for follow-up work.
+1. **File issues** for follow-up work with `pebble add`.
 2. **Run quality gates** (tests, linters).
 3. **PUSH TO REMOTE** (`git push`).
    - `git fetch origin`

@@ -1,113 +1,103 @@
 ---
-name: Pebble Task Tracker
-description: Instructions for interacting with the `pebble` task tracking tool.
+name: pebble
+description: Track work with the `pebble` CLI. Use when asked to file, add, update or close a pebble (task or issue), when choosing what to work on next, when continuing a task by ID (`issue-...`), when saving a plan or research for later, when handing off to another session, and when you find out-of-scope work worth recording.
 ---
 
-# Pebble Skill
+# Pebble
 
-This skill provides guidelines and common commands for interacting with the **Pebble** task tracker.
+Tasks are markdown files in `docs/pebble/active/` and `docs/pebble/archive/`. A task should hold enough context for a fresh agent to continue from its ID alone.
 
-## 🚨 CRITICAL RULES
+## Rules
 
-1.  **PICK WORK USING PEBBLE'S RANKED READY QUEUE**.
-    - Prefer `pebble next --json` to select the next task to execute.
-    - Use `pebble list --is_ready --json` to review the ranked ready backlog.
-    - Treat this order as Pebble's ranking algorithm output; do not pick tasks arbitrarily when a ranked ready task exists.
+- Never hand-edit the frontmatter. Change it with `pebble update`.
+- Edit the body freely. `pebble show <ID> --path-only` prints the file's path, relative to `docs/pebble/`.
+- Browse with plain `pebble list` and `pebble search`. Their `--json` output includes every task body and is very large.
+- Use `--json` for `next`, `show`, and scripts. Plain output omits priority.
+- Run `pebble check` after changing tasks. If only task files changed, skip `just verify`.
 
-2.  **USE THE `pebble` CLI DIRECTLY**.
-    - Run commands as `pebble ...`.
-    - Keep command examples and instructions in direct `pebble` form.
+## File a task without losing your place
 
-3.  **NEVER MANUALLY EDIT YAML FRONTMATTER IN TASK FILES**.
-    - Pebble stores tasks as markdown files in `docs/pebble/`. While the body can be edited, you must NOT edit the YAML frontmatter directly.
-    - ALWAYS use the `pebble` CLI tool to read, create, or modify task metadata.
-    - The `pebble` tool ensures graph integrity and proper metadata handling.
+1. Search first: `pebble search "term"`. It covers open tasks only, so use `grep -ril "term" docs/pebble/archive` for closed ones.
+2. File it with the evidence you have now, then return to what you were doing.
 
-4.  **FREELY EDIT THE BODY OF TASK FILES**.
-    - The body of the task file is plain markdown and can be edited directly.
-    - This is where you should write your task descriptions, notes, and other information.
-    - Use checkmarks for subtasks: `- [ ] Subtask 1`
-
-5.  **PREFER JSON OUTPUT**:
-    - ALWAYS include the `--json` flag when running `pebble` commands.
-    - This ensures reliable, machine-readable data and avoids parsing issues from standard output.
-
-6.  **Verify Operations**:
-    - After creating or updating tasks, verify the result using `pebble show <ID> --json`.
-
-## Common Commands
-
-### Creating Tasks
-
-Use `pebble add` to create new tasks.
+Pass the body on stdin with a quoted heredoc, so the shell leaves backticks and `$` alone:
 
 ```bash
-# Create a basic task
-pebble add "Task Title" --json
+pebble add "Failed saves are reported as successful" --priority 10 --tag bug --body - <<'BODY'
+## Problem
 
-# Create with priority and tags
-pebble add "Task Title" --priority 10 --tag bug --tag high-priority --json
+What is wrong, and the evidence: file paths, errors, PRs, how to reproduce it.
 
-# Create with prerequisites (dependencies)
-pebble add "Child Task" --need <PARENT_ID> --json
+## Decisions
 
-# Create as a prerequisite for another task
-pebble add "Pre-requisite Task" --blocks <DEPENDENT_ID> --json
+What is already settled, and why.
+
+## State
+
+What is done, and what is in progress on which branch.
+
+## Tasks
+
+- [ ] One concrete action
+
+## Verify
+
+The test or command that proves it works.
+BODY
 ```
 
-**Important Flags:**
+Leave out sections that don't apply. Priority runs from `0` (highest) to `99`. `--append-body -` on `pebble update` also reads stdin.
 
-- `--status`: `todo`, `in_progress`, `done`, `canceled`. (Default: `todo`)
-- `--priority`: `0` (Highest) to `99` (Lowest).
-- `--need`: ID of a prerequisite task (can be repeated).
-- `--tag`: Add a tag (can be repeated).
-
-### Viewing Tasks
+## Choose the next task
 
 ```bash
-# Show the highest-ranked ready task (preferred for task selection)
-pebble next --json
-
-# List ready tasks in ranked order
-pebble list --is_ready --json
-
-# List all active tasks
-pebble list --json
-
-# List with filters
-pebble list --status todo --tag backend --json
-
-# Show detailed view of a specific task
-pebble show <ID> --json
-
-# Search for tasks by text
-pebble search "search term" --json
+pebble next --json           # highest-ranked ready task
+pebble next --limit 5        # a short list to choose from
+pebble list --is-ready       # everything ready
 ```
 
-### Updating Tasks
+Take the top-ranked task unless the user names one. First check that it isn't already finished on `main`; if it is, close it and pick again. Then mark it started:
 
 ```bash
-# Update title, priority or status
-pebble update <ID> --title "New Title" --status in_progress --json
-
-# Add/Remove tags and dependencies
-pebble update <ID> --add-tag new-tag --remove-tag old-tag --add-need <OTHER_ID> --json
-
-# Append content to the body
-pebble update <ID> --append-body "This is an additional note." --json
+pebble update <ID> --status in_progress
 ```
 
-### Terminal Operations
+## Save a plan
+
+Keep steps as a checklist in one task. Split a step into its own task only if it has its own dependencies, blocks other work, or will span sessions or PRs.
 
 ```bash
-# Mark a task as done
-pebble update <ID> --status done --json
-
-# Archive old closed tasks
-pebble archive --json
+pebble add "Child task" --blocks <PARENT_ID>       # the parent waits for this
+pebble update <ID> --add-need <PREREQUISITE_ID>    # this waits for the other
 ```
 
-## Troubleshooting
+Record what you learned and what you ruled out, so the next agent doesn't repeat the research.
 
-- If a command fails, check `pebble --help`.
-- Use `pebble check` to verify the health of the task graph.
+## Hand off
+
+Before a session ends with work unfinished:
+
+1. Check off finished items, and update Decisions and State.
+2. Make the next unchecked item specific enough to start on.
+3. Commit the task file, and give the user its ID.
+
+## Finish
+
+Mark the task done in the PR that finishes it:
+
+```bash
+pebble update <ID> --status done
+```
+
+Use `--status canceled` for work that is no longer wanted, and say why in the body.
+
+## Commands that don't exist
+
+| Instead of      | Use                                |
+| --------------- | ---------------------------------- |
+| `new`, `create` | `pebble add`                       |
+| `ready`         | `pebble list --is-ready`           |
+| `done <ID>`     | `pebble update <ID> --status done` |
+| `fix`           | `pebble check --fix`               |
+
+For anything else, run `pebble <command> --help`.
