@@ -293,7 +293,7 @@ dependencies = [
  "flate2",
  "getrandom 0.3.4",
  "hex",
- "hexane",
+ "hexane 0.1.7",
  "itertools 0.14.0",
  "leb128",
  "rand 0.9.5",
@@ -308,12 +308,36 @@ dependencies = [
 ]
 
 [[package]]
-name = "automerge-test"
-version = "0.6.0"
+name = "automerge"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "50eca3c1ecd8744d1899e07f297ab6242e4ce24814a3751e9f7162fe45803283"
+checksum = "2fb849130973a7808a167887f56b1e8bdc36b9b541542602dcb337f34aecf47b"
 dependencies = [
- "automerge",
+ "cfg-if",
+ "flate2",
+ "getrandom 0.4.4",
+ "hex",
+ "hexane 1.0.0-alpha.6",
+ "itertools 0.15.0",
+ "leb128",
+ "rand 0.10.5",
+ "rustc-hash 2.1.5",
+ "serde",
+ "sha2 0.11.3",
+ "smol_str",
+ "thiserror 2.0.21",
+ "tinyvec",
+ "tracing",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "automerge-test"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e431c5d29334a879c53be35061f410c86ab1a8998fa8ab723b385ac39803ecc3"
+dependencies = [
+ "automerge 0.12.0",
  "decorum",
  "serde",
  "serde_json",
@@ -326,7 +350,7 @@ version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "87b6547a9a35fbf5e5b1305a56c42196ae2cfb456897f1cab97d4829f1096550"
 dependencies = [
- "automerge",
+ "automerge 0.7.4",
  "autosurgeon-derive",
  "similar",
  "thiserror 1.0.69",
@@ -2990,6 +3014,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "hexane"
+version = "1.0.0-alpha.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3cbb0427b8b047790023c70cf9952a4e5da70c2322634d82d6be5896a8843529"
+dependencies = [
+ "leb128",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "html5ever"
 version = "0.29.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3421,6 +3455,15 @@ name = "itertools"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285"
+dependencies = [
+ "either",
+]
+
+[[package]]
+name = "itertools"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
 dependencies = [
  "either",
 ]
@@ -5557,7 +5600,7 @@ version = "0.7.1"
 source = "git+https://github.com/matta/samod?branch=wasm#c253337818bb456190dc60433c4dc9b3b6869a2b"
 dependencies = [
  "async-channel",
- "automerge",
+ "automerge 0.7.4",
  "bytes",
  "chrono",
  "futures",
@@ -5571,7 +5614,7 @@ name = "samod-core"
 version = "0.7.1"
 source = "git+https://github.com/matta/samod?branch=wasm#c253337818bb456190dc60433c4dc9b3b6869a2b"
 dependencies = [
- "automerge",
+ "automerge 0.7.4",
  "base64 0.21.7",
  "bs58",
  "hex",
@@ -6230,7 +6273,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "assert-json-diff",
- "automerge",
+ "automerge 0.7.4",
  "autosurgeon",
  "chrono",
  "getrandom 0.3.4",
@@ -6254,7 +6297,7 @@ name = "tasklens-store"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "automerge",
+ "automerge 0.7.4",
  "automerge-test",
  "autosurgeon",
  "bs58",
@@ -6294,7 +6337,7 @@ name = "tasklens-ui"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "automerge",
+ "automerge 0.7.4",
  "automerge-test",
  "base64 0.22.1",
  "chrono",
