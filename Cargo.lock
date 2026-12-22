@@ -4904,7 +4904,7 @@ dependencies = [
  "chacha20",
  "core_detect",
  "num-traits",
- "rand 0.10.5",
+ "rand 0.10.4",
  "rand_xorshift",
  "regex-syntax",
  "rusty-fork",
@@ -5004,7 +5004,7 @@ dependencies = [
  "bytes",
  "getrandom 0.4.4",
  "lru-slab",
- "rand 0.10.5",
+ "rand 0.10.4",
  "rand_pcg 0.10.3",
  "ring",
  "rustc-hash 2.1.5",
@@ -5100,9 +5100,9 @@ dependencies = [
 
 [[package]]
 name = "rand"
-version = "0.10.5"
+version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7"
+checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
 dependencies = [
  "chacha20",
  "getrandom 0.4.4",
@@ -6263,7 +6263,7 @@ dependencies = [
  "pollster",
  "proptest",
  "proptest-derive",
- "rand 0.9.5",
+ "rand 0.10.4",
  "rexie",
  "samod",
  "samod-core",
@@ -6307,7 +6307,7 @@ dependencies = [
  "pollster",
  "pretty_assertions",
  "proptest-derive",
- "rand 0.9.5",
+ "rand 0.10.4",
  "rexie",
  "samod",
  "sha2 0.11.3",
