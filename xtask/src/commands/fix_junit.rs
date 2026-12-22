@@ -71,7 +71,7 @@ fn transform_junit(content: &str, package_dir: &Path) -> Result<String> {
     // Helper to process an element: check if it's a testcase and add the file attribute
     let process_element = |e: &BytesStart| -> Result<BytesStart> {
         let mut elem = e.clone().into_owned();
-        if elem.name().as_ref() == b"testcase" {
+        if elem.name().as_ref() == "testcase" {
             process_testcase(&mut elem, package_dir)?;
         }
         Ok(elem)
@@ -114,7 +114,7 @@ fn process_testcase(elem: &mut BytesStart, package_dir: &Path) -> Result<()> {
     // Playwright puts the relative test file path in the 'classname' attribute.
     // E.g. classname="tests/e2e/login.spec.ts"
     if let Some(attr) = elem.try_get_attribute("classname")? {
-        let classname = String::from_utf8(attr.value.to_vec())?;
+        let classname = attr.value.into_owned();
 
         // Trunk expects paths relative to the repo root.
         // We assume `classname` is relative to `package_dir`.
