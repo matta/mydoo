@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import type { ConsoleMessage, Page, TestInfo } from "@playwright/test";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 
 /**
  * Formats a console message to remove noisy CSS styling directives from WASM logs.
