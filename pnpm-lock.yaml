@@ -22,11 +22,11 @@ catalogs:
       specifier: 2.6.10
       version: 2.6.10
     '@commitlint/cli':
-      specifier: 21.2.4
-      version: 21.2.4
+      specifier: 21.3.0
+      version: 21.3.0
     '@commitlint/types':
-      specifier: 21.2.3
-      version: 21.2.3
+      specifier: 21.3.0
+      version: 21.3.0
     '@playwright/test':
       specifier: 1.65.2
       version: 1.65.2
@@ -88,10 +88,10 @@ importers:
         version: 2.6.10
       '@commitlint/cli':
         specifier: 'catalog:'
-        version: 21.2.4(conventional-commits-parser@7.1.6)(typescript@5.9.3)
+        version: 21.3.0(conventional-commits-parser@7.1.6)(typescript@5.9.3)
       '@commitlint/types':
         specifier: 'catalog:'
-        version: 21.2.3
+        version: 21.3.0
       husky:
         specifier: 'catalog:'
         version: 9.1.7
@@ -277,8 +277,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@commitlint/cli@21.2.4':
-    resolution: {integrity: sha512-g3M/wrQdElqGH5vROIeL2QiYIxrzqUkhCgsDyDlWfKEyQdCt10OyMB28W2cJtpZ+VNGMvmaN923infr1hOfyrg==}
+  '@commitlint/cli@21.3.0':
+    resolution: {integrity: sha512-64hJOwbVJJHG22QtHtJyyvksh9cvNN8fS6LhazEayjaR0vY20uug9RL5wMqyA7FV5sqfXC5PunyPMsxHqATRPA==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
@@ -340,10 +340,6 @@ packages:
 
   '@commitlint/top-level@21.2.0':
     resolution: {integrity: sha512-Y5gmQ+KxzqCrBFJfLvFEPvvwD3LDiNZoTT2yeFBm96M8qhmqSzQc5DvX3rheAaAMjyIvMXOCLS/mWfdpONsjyQ==}
-    engines: {node: '>=22.12.0'}
-
-  '@commitlint/types@21.2.3':
-    resolution: {integrity: sha512-sGEA473TlCvhCGNoTBY9OXZVWdscIXdGt0dm8EpB+2MRfmt8LNh/X56P/T3nCtEB+eH5qGEa3odphSAoUxSfSQ==}
     engines: {node: '>=22.12.0'}
 
   '@commitlint/types@21.3.0':
@@ -1914,14 +1910,14 @@ snapshots:
   '@cbor-extract/cbor-extract-win32-x64@2.2.3':
     optional: true
 
-  '@commitlint/cli@21.2.4(conventional-commits-parser@7.1.6)(typescript@5.9.3)':
+  '@commitlint/cli@21.3.0(conventional-commits-parser@7.1.6)(typescript@5.9.3)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@commitlint/format': 21.3.0
       '@commitlint/lint': 21.3.0
       '@commitlint/load': 21.3.0(typescript@5.9.3)
       '@commitlint/read': 21.3.0(conventional-commits-parser@7.1.6)
-      '@commitlint/types': 21.2.3
+      '@commitlint/types': 21.3.0
       tinyexec: 1.5.1
       yargs: 18.2.1
     transitivePeerDependencies:
@@ -2015,11 +2011,6 @@ snapshots:
   '@commitlint/top-level@21.2.0':
     dependencies:
       escalade: 3.2.0
-
-  '@commitlint/types@21.2.3':
-    dependencies:
-      conventional-commits-parser: 7.1.6
-      picocolors: 1.1.1
 
   '@commitlint/types@21.3.0':
     dependencies:
