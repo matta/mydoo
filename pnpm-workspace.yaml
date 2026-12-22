@@ -10,8 +10,8 @@ catalogs:
     "@automerge/automerge-repo-network-websocket": 2.5.6
     "@automerge/automerge-repo-storage-nodefs": 2.5.6
     "@biomejs/biome": 2.6.11
-    "@commitlint/cli": 21.2.4
-    "@commitlint/types": 21.2.3
+    "@commitlint/cli": 21.3.0
+    "@commitlint/types": 21.3.0
     "@axe-core/playwright": ^4.11.0
     "@playwright/test": 1.65.2
     "@types/node": 25.9.13
