@@ -102,6 +102,19 @@
       groupName: "dioxus",
     },
     {
+      // Automerge and Autosurgeon crates must move together across 0.x minors
+      // to avoid incompatible trait signatures and duplicate `automerge` crate
+      // versions in the dependency graph.
+      matchManagers: ["cargo"],
+      matchPackageNames: [
+        "automerge",
+        "automerge-*",
+        "autosurgeon",
+        "autosurgeon-*",
+      ],
+      groupName: "automerge",
+    },
+    {
       // Pinned to 0.3.x on purpose, for automerge's WASM build.
       // See docs/design/getrandom-version-pinning.md.
       matchManagers: ["cargo"],
