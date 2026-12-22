@@ -21,7 +21,7 @@ catalogs:
     knip: 5.88.1
     prettier: ^3.4.2
     serve: ^14.2.6
-    syncpack: ^13.0.2
+    syncpack: ^15.0.0
     typescript: 5.9.3
 
     vitest: 4.1.12
