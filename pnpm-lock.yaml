@@ -43,8 +43,8 @@ catalogs:
       specifier: ^9.1.7
       version: 9.1.7
     js-yaml:
-      specifier: ^4.1.1
-      version: 4.3.3
+      specifier: ^5.0.0
+      version: 5.6.1
     knip:
       specifier: 5.88.1
       version: 5.88.1
@@ -127,7 +127,7 @@ importers:
         version: 25.9.13
       js-yaml:
         specifier: 'catalog:'
-        version: 4.3.3
+        version: 5.6.1
       serve:
         specifier: 'catalog:'
         version: 14.2.8
@@ -727,6 +727,9 @@ packages:
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
 
+  argparse@3.0.5:
+    resolution: {integrity: sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==}
+
   argue-cli@3.2.1:
     resolution: {integrity: sha512-h8QG03KSAympQnbZe0k5h/mnQCCkoKO9rVQ0L+F99+NNTV4vm18Lq70WwIKE0aLN3mM1EUf42l960bl6Dd0jOw==}
     engines: {node: '>=22'}
@@ -1136,6 +1139,10 @@ packages:
 
   js-yaml@4.3.3:
     resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
+    hasBin: true
+
+  js-yaml@5.6.1:
+    resolution: {integrity: sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==}
     hasBin: true
 
   json-parse-even-better-errors@2.3.1:
@@ -2315,6 +2322,8 @@ snapshots:
 
   argparse@2.0.1: {}
 
+  argparse@3.0.5: {}
+
   argue-cli@3.2.1: {}
 
   assertion-error@2.0.1: {}
@@ -2676,6 +2685,10 @@ snapshots:
   js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
+
+  js-yaml@5.6.1:
+    dependencies:
+      argparse: 3.0.5
 
   json-parse-even-better-errors@2.3.1: {}
 

@@ -27,7 +27,7 @@ catalogs:
     vitest: 4.1.12
     wait-port: ^1.1.0
     ws: ^8.19.0
-    js-yaml: ^4.1.1
+    js-yaml: ^5.0.0
     "@types/js-yaml": ^4.0.9
 
 ignoredBuiltDependencies:
