@@ -67,15 +67,10 @@
       matchManagers: ["github-actions"],
       extends: ["schedule:weekly"],
       // GitHub Actions don't follow semver strictly, so they all wait.
+      // Pin each action to an exact version (`# v2.75.7`, not `# v2`). Renovate
+      // can then offer the newest release that has waited long enough. With only
+      // a major tag, it can't offer an action that releases often at all.
       minimumReleaseAge: "14 days",
-    },
-    {
-      // This action releases every few days, so its newest release is never
-      // 14 days old and the wait above would hold it back forever.
-      matchManagers: ["github-actions"],
-      matchPackageNames: ["taiki-e/install-action"],
-      matchUpdateTypes: ["minor", "patch", "digest"],
-      minimumReleaseAge: "3 days",
     },
     {
       matchManagers: ["npm", "cargo"],
