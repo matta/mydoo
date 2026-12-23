@@ -2,40 +2,23 @@
 
 ## Status
 
-**Updated (Feb 16, 2026)** - Workspace upgraded to `getrandom v0.4.x`.
+**Updated (Dec 22, 2026)** - `automerge` now uses `getrandom v0.4.x`. `samod` is the last dependency that needs `v0.3.x` in the browser.
 
 ## Context
 
-The workspace and core dependencies (including `uuid`) have been upgraded to `getrandom v0.4.1`. However, because `automerge v0.7.3` still requires `getrandom v0.3.x`, the repository currently maintains both versions.
+The workspace and `automerge` use `getrandom v0.4.x`. `samod` and `samod-core` (version `0.16.0`) depend on `rand v0.9`, which requires `getrandom v0.3.x`.
 
-## Conflict Details
+Cargo treats `0.3.x` and `0.4.x` as incompatible, so the build contains both versions.
 
-The `automerge` crate (version `0.7.3`), which is fundamental to the `mydoo` synchronization and storage layer, has a hard requirement on `getrandom = "^0.3"`.
+To make both work in WASM, we:
 
-In Rust's SemVer implementation for `0.x.y` versions:
-
-- `0.3.x` and `0.4.0` are considered **incompatible breaking changes**.
-- Cargo cannot substitute `0.4.0` to satisfy a `^0.3` requirement.
-
-### Managing Duplication
-
-While we aim for a single version, multiple versions are currently necessary to allow the rest of the workspace to use `v0.4.x` while `automerge` remains on `v0.3.x`.
-
-To ensure WASM builds work correctly with both versions, we:
-
-1.  Directly depend on `getrandom v0.4.1` in the workspace with the `wasm_js` feature.
-2.  Explicitly pull `getrandom v0.3.4` (aliased as `getrandom_03` in `Cargo.toml`) with the `wasm_js` feature in `tasklens-core` to ensure transitive 0.3.x dependencies (like `automerge`) have the required feature enabled for WASM support.
-
-## Resolution Strategy
-
-We will maintain this dual-version setup until `automerge` releases a version supporting `getrandom v0.4.0`.
-
-1.  **automerge:** Track progress on the [automerge-rs repository](https://github.com/automerge/automerge). Once supported, update `automerge` and remove the `getrandom_03` workaround.
+1. Depend on `getrandom v0.4.x` in the workspace with the `wasm_js` feature.
+2. Depend on `getrandom v0.3.x` (aliased as `getrandom_03` in `Cargo.toml`) with the `wasm_js` feature in `tasklens-core`. No code uses it directly; it only turns the feature on for `samod`.
 
 ## Future Action
 
-Once `automerge` releases a version supporting `getrandom 0.4`, we should:
+Once `samod` moves to a `rand` version that uses `getrandom v0.4.x`:
 
-1. Update `automerge` in the workspace.
-2. Remove `getrandom_03` from `workspace.dependencies` and any crate-level dependencies.
-3. Verify that `Cargo.lock` no longer contains multiple versions of `getrandom` in the `0.3/0.4` range.
+1. Update `samod` in the workspace.
+2. Remove `getrandom_03` from `workspace.dependencies`, `tasklens-core`, and `renovate.json5`.
+3. Check that `cargo tree --target wasm32-unknown-unknown -i getrandom@0.3` finds nothing.

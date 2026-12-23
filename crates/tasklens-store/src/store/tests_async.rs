@@ -1,6 +1,7 @@
 use samod::runtime::LocalRuntimeHandle;
 use std::future::Future;
 use std::pin::Pin;
+use std::time::Duration;
 use tasklens_core::{Action, TaskID, TaskStatus, TaskUpdates, TunnelState};
 
 use crate::store::AppStore;
@@ -11,6 +12,10 @@ struct TestRuntime;
 impl LocalRuntimeHandle for TestRuntime {
     fn spawn(&self, future: Pin<Box<dyn Future<Output = ()> + 'static>>) {
         tokio::task::spawn_local(future);
+    }
+
+    fn sleep(&self, duration: Duration) -> Pin<Box<dyn Future<Output = ()> + 'static>> {
+        Box::pin(tokio::time::sleep(duration))
     }
 }
 

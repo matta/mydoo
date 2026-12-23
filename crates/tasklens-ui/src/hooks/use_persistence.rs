@@ -191,10 +191,18 @@ mod tests {
         }
     }
 
+    #[derive(Clone)]
     struct TokioRuntime;
     impl samod::runtime::LocalRuntimeHandle for TokioRuntime {
         fn spawn(&self, future: Pin<Box<dyn Future<Output = ()> + 'static>>) {
             tokio::task::spawn_local(future);
+        }
+
+        fn sleep(
+            &self,
+            duration: std::time::Duration,
+        ) -> Pin<Box<dyn Future<Output = ()> + 'static>> {
+            Box::pin(tokio::time::sleep(duration))
         }
     }
 

@@ -42,13 +42,16 @@ wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 web-sys = "0.3"
 getrandom = { version = "0.4.2", features = ["wasm_js"] }
-# TODO: remove this after automerge upgrades getrandom to v0.4.x
+# TODO: remove this after samod upgrades rand past v0.9 (getrandom v0.3.x)
 # See docs/design/getrandom-version-pinning.md
 getrandom_03 = { package = "getrandom", version = "0.3.4", features = ["wasm_js"] }
 scopeguard = "1.2.0"
 console_error_panic_hook = "0.1.7"
-samod = { git = "https://github.com/matta/samod", branch = "wasm" }
-samod-core = { git = "https://github.com/matta/samod", branch = "wasm" }
+# Fork of alexjg/samod: upstream lacks clocks that work in the browser and
+# `DocHandle::persisted`. For a new upstream release, rebase the fork's commits
+# onto it in a new `wasm-v*` branch.
+samod = { git = "https://github.com/matta/samod", branch = "wasm-v0.16" }
+samod-core = { git = "https://github.com/matta/samod", branch = "wasm-v0.16" }
 
 [profile.dev]
 debug = true
