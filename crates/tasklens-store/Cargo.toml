@@ -29,7 +29,7 @@ getrandom = { workspace = true }
 bs58 = { version = "0.5.1", features = ["check"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-tokio = { version = "1", features = ["rt", "macros", "rt-multi-thread"] }
+tokio = { version = "1", features = ["rt", "macros", "rt-multi-thread", "time"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom.workspace = true
@@ -46,7 +46,7 @@ send_wrapper = { version = "0.6", features = ["futures"] }
 
 [dev-dependencies]
 pollster = "=0.4.0"
-automerge-test = "=0.6.0"
+automerge-test = "=0.12.0"
 proptest-derive = "=0.9.0"
 tasklens-core = { path = "../tasklens-core", features = ["test-utils"] }
 

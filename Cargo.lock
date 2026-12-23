@@ -285,18 +285,18 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "automerge"
-version = "0.7.4"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f4f9b5e81602f033fac828dafb4fef91742f6f01adfdb8ee5b8bc804cfac7bb"
+checksum = "2fb849130973a7808a167887f56b1e8bdc36b9b541542602dcb337f34aecf47b"
 dependencies = [
  "cfg-if",
  "flate2",
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "hex",
  "hexane",
- "itertools 0.14.0",
+ "itertools 0.15.0",
  "leb128",
- "rand 0.9.5",
+ "rand 0.10.5",
  "rustc-hash 2.1.5",
  "serde",
  "sha2 0.11.3",
@@ -309,9 +309,9 @@ dependencies = [
 
 [[package]]
 name = "automerge-test"
-version = "0.6.0"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "50eca3c1ecd8744d1899e07f297ab6242e4ce24814a3751e9f7162fe45803283"
+checksum = "e431c5d29334a879c53be35061f410c86ab1a8998fa8ab723b385ac39803ecc3"
 dependencies = [
  "automerge",
  "decorum",
@@ -322,26 +322,26 @@ dependencies = [
 
 [[package]]
 name = "autosurgeon"
-version = "0.10.1"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87b6547a9a35fbf5e5b1305a56c42196ae2cfb456897f1cab97d4829f1096550"
+checksum = "e55a80afb1c5489643a3502d84c92908f3404f8d870f808d29db682146f1e752"
 dependencies = [
  "automerge",
  "autosurgeon-derive",
  "similar",
- "thiserror 1.0.69",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "autosurgeon-derive"
-version = "0.10.1"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f99b54090e5aca6915313efcf065f9873c9ca9d39c875cfc956f30523075d49f"
+checksum = "5bc4c2639b1c354deaeccc8e3ab1b9b5ce08cbd8f52168d3a058dee6b8923258"
 dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
- "thiserror 1.0.69",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -2409,6 +2409,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"
 
 [[package]]
+name = "futures-timer"
+version = "3.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "af43fadb8a98512d547e37b4e92e0ced13e205c061b87b4623eff01d918d6968"
+
+[[package]]
 name = "futures-util"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2975,9 +2981,9 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "hexane"
-version = "0.1.7"
+version = "1.0.0-alpha.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ab946df174dbf65fc07610c1f936b3e40b9ca7cfd09c0f827f9509a62e93a39"
+checksum = "3cbb0427b8b047790023c70cf9952a4e5da70c2322634d82d6be5896a8843529"
 dependencies = [
  "leb128",
  "thiserror 2.0.21",
@@ -3415,6 +3421,15 @@ name = "itertools"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285"
+dependencies = [
+ "either",
+]
+
+[[package]]
+name = "itertools"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
 dependencies = [
  "either",
 ]
@@ -4166,6 +4181,15 @@ name = "noop_proc_macro"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0676bb32a98c1a483ce53e500a81ad9c3d5b3f7c920c28c24e9cb0980d0b5bc8"
+
+[[package]]
+name = "nu-ansi-term"
+version = "0.50.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
+dependencies = [
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "num-bigint"
@@ -5560,36 +5584,41 @@ dependencies = [
 
 [[package]]
 name = "samod"
-version = "0.7.1"
-source = "git+https://github.com/matta/samod?branch=wasm#c253337818bb456190dc60433c4dc9b3b6869a2b"
+version = "0.16.0"
+source = "git+https://github.com/matta/samod?branch=wasm-v0.16#92c97e2e4c39f008d69961229c8ce2fd45db93f1"
 dependencies = [
  "async-channel",
  "automerge",
  "bytes",
  "chrono",
  "futures",
+ "futures-timer",
  "rand 0.9.5",
  "samod-core",
  "tracing",
+ "tracing-subscriber",
+ "url",
+ "web-time",
 ]
 
 [[package]]
 name = "samod-core"
-version = "0.7.1"
-source = "git+https://github.com/matta/samod?branch=wasm#c253337818bb456190dc60433c4dc9b3b6869a2b"
+version = "0.16.0"
+source = "git+https://github.com/matta/samod?branch=wasm-v0.16#92c97e2e4c39f008d69961229c8ce2fd45db93f1"
 dependencies = [
  "automerge",
  "base64 0.21.7",
  "bs58",
  "hex",
- "js-sys",
  "minicbor",
  "rand 0.9.5",
  "serde",
  "sha2 0.10.9",
  "thiserror 2.0.21",
  "tracing",
+ "url",
  "uuid",
+ "web-time",
 ]
 
 [[package]]
@@ -6311,6 +6340,7 @@ dependencies = [
  "dioxus-primitives",
  "dioxus-ssr",
  "futures",
+ "futures-timer",
  "getrandom 0.4.4",
  "gloo-net 0.8.0",
  "gloo-storage",
@@ -6323,6 +6353,7 @@ dependencies = [
  "rand 0.10.5",
  "rexie",
  "samod",
+ "scopeguard",
  "sha2 0.11.3",
  "tasklens-core",
  "tasklens-store",
@@ -6731,6 +6762,20 @@ name = "tracing-core"
 version = "0.1.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
+dependencies = [
+ "valuable",
+]
+
+[[package]]
+name = "tracing-log"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee855f1f400bd0e5c02d150ae5de3840039a3f54b025156404e34c23c03f47c3"
+dependencies = [
+ "log",
+ "once_cell",
+ "tracing-core",
+]
 
 [[package]]
 name = "tracing-subscriber"
@@ -6739,12 +6784,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e98ad6ef3fc67ef03a0d0907ced80cb96de58862a9bcca4cb7b97405178c213"
 dependencies = [
  "matchers",
+ "nu-ansi-term",
  "once_cell",
  "regex-automata",
  "sharded-slab",
+ "smallvec",
  "thread_local",
  "tracing",
  "tracing-core",
+ "tracing-log",
 ]
 
 [[package]]
@@ -6967,6 +7015,12 @@ dependencies = [
  "num-traits",
  "wasm-bindgen",
 ]
+
+[[package]]
+name = "valuable"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 
 [[package]]
 name = "vcpkg"

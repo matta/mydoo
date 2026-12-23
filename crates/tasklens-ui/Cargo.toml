@@ -31,16 +31,21 @@ chrono = { version = "0.4", features = ["serde", "wasmbind"] }
 dioxus-primitives = { git = "https://github.com/DioxusLabs/components", rev = "6826678ae59d47ad0c70fb203979a64b34db5d5d", default-features = false, features = ["router"] }
 automerge.workspace = true
 samod = { workspace = true }
+scopeguard = { workspace = true }
 tokio = { version = "1", features = ["time"], optional = true }
 
 [dev-dependencies]
 tokio = { version = "=1.54.2", features = ["full"] }
 pollster = "=0.4.0"
-automerge-test = "=0.6.0"
+automerge-test = "=0.12.0"
 proptest-derive = "=0.9.0"
 tasklens-core = { path = "../tasklens-core", features = ["test-utils"] }
 dioxus-ssr = "=0.7.10"
 pretty_assertions = "=1.4.1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Works without a Tokio runtime, which host builds don't always have.
+futures-timer = "3.0.3"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # Required to enable Web Crypto features for transitive dependencies in WASM

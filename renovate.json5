@@ -115,7 +115,7 @@
       groupName: "automerge",
     },
     {
-      // Pinned to 0.3.x on purpose, for automerge's WASM build.
+      // Pinned to 0.3.x on purpose, for samod's WASM build.
       // See docs/design/getrandom-version-pinning.md.
       matchManagers: ["cargo"],
       matchDepNames: ["getrandom_03"],

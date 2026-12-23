@@ -1,8 +1,10 @@
 use super::{INITIAL_RETRY_DELAY_MS, SYNC_SERVER_URL_KEY, SyncStatus, next_retry_delay_ms};
 use dioxus::prelude::*;
+use futures::future::BoxFuture;
 use futures::{Sink, SinkExt, Stream, StreamExt};
 use gloo_storage::{LocalStorage, Storage};
 use std::pin::Pin;
+use std::sync::Arc;
 use std::task::{Context, Poll};
 use tasklens_store::store::AppStore;
 use wasm_bindgen::JsCast;
@@ -94,21 +96,87 @@ fn sync_server_url() -> Option<String> {
 }
 
 /// Attempt one websocket connection and bridge it to repo sync.
+///
+/// Returns whether the sync handshake completed, once the connection is over.
 async fn connect_once(repo: &samod::Repo, url: &str, mut status: Signal<SyncStatus>) -> bool {
     status.set(SyncStatus::Connecting);
 
-    let websocket = match gloo_net::websocket::futures::WebSocket::open(url) {
-        Ok(websocket) => websocket,
+    let url = match samod::Url::parse(url) {
+        Ok(url) => url,
         Err(error) => {
-            tracing::error!("Failed to open websocket: {:?}", error);
-            status.set(SyncStatus::Error(format!("{:?}", error)));
+            tracing::error!("Invalid sync server URL: {:?}", error);
+            status.set(SyncStatus::Error(error.to_string()));
             return false;
         }
     };
 
+    // `spawn_sync_loop` owns retries: it re-reads the URL each time and retries
+    // early when the tab becomes visible.
+    let no_retries = samod::BackoffConfig {
+        max_retries: Some(0),
+        ..Default::default()
+    };
+    let handle = match repo.dial(no_retries, Arc::new(WebSocketDialer { url })) {
+        Ok(handle) => scopeguard::guard(handle, |handle| handle.close()),
+        Err(error) => {
+            tracing::error!("Failed to dial: {:?}", error);
+            status.set(SyncStatus::Error(format!("{:?}", error)));
+            return false;
+        }
+    };
+    let mut events = handle.events();
+
+    match handle.established().await {
+        Ok(_) => status.set(SyncStatus::Connected),
+        Err(samod::DialerFailed::PermanentFailure(error)) => {
+            tracing::error!("Failed to open websocket: {}", error);
+            status.set(SyncStatus::Error(error.to_string()));
+            return false;
+        }
+        Err(samod::DialerFailed::MaxRetriesReached) => {
+            tracing::warn!("Sync connection closed before the handshake completed");
+            status.set(SyncStatus::Disconnected);
+            return false;
+        }
+    }
+
+    while let Some(event) = events.next().await {
+        if let samod::DialerEvent::Disconnected { reason } = event {
+            tracing::warn!("Sync connection finished: {}", reason);
+            break;
+        }
+    }
+    status.set(SyncStatus::Disconnected);
+    true
+}
+
+/// Opens browser websockets for `samod::Repo::dial`.
+struct WebSocketDialer {
+    url: samod::Url,
+}
+
+impl samod::Dialer for WebSocketDialer {
+    type Error = SyncError;
+
+    fn url(&self) -> samod::Url {
+        self.url.clone()
+    }
+
+    fn connect(
+        &self,
+    ) -> BoxFuture<'static, Result<samod::Transport, samod::DialError<Self::Error>>> {
+        let transport =
+            open_transport(self.url.as_str()).map_err(samod::DialError::PermanentFailure);
+        Box::pin(std::future::ready(transport))
+    }
+}
+
+/// Convert gloo websocket events to the byte stream and sink `samod` expects.
+fn open_transport(url: &str) -> Result<samod::Transport, SyncError> {
+    let websocket = gloo_net::websocket::futures::WebSocket::open(url)
+        .map_err(|error| SyncError(error.to_string()))?;
     let (write, read) = websocket.split();
 
-    // Convert gloo websocket events to the byte stream expected by `samod::Repo`.
     let stream = read.filter_map(|message| async move {
         match message {
             Ok(gloo_net::websocket::Message::Bytes(bytes)) => Some(Ok(bytes)),
@@ -126,23 +194,10 @@ async fn connect_once(repo: &samod::Repo, url: &str, mut status: Signal<SyncStat
         })
         .sink_map_err(|error| SyncError(error.to_string()));
 
-    let stream = UnsafeSend(Box::pin(stream));
-    let sink = UnsafeSend(Box::pin(sink));
-
-    match repo.connect(stream, sink, samod::ConnDirection::Outgoing) {
-        Ok(connection) => {
-            status.set(SyncStatus::Connected);
-            let reason = connection.finished().await;
-            tracing::warn!("Sync connection finished: {:?}", reason);
-            status.set(SyncStatus::Disconnected);
-            true
-        }
-        Err(error) => {
-            tracing::error!("Failed to connect: {:?}", error);
-            status.set(SyncStatus::Error(format!("{:?}", error)));
-            false
-        }
-    }
+    Ok(samod::Transport::new(
+        UnsafeSend(Box::pin(stream)),
+        UnsafeSend(Box::pin(sink)),
+    ))
 }
 
 /// Wrapper for browser-only stream/sink types that are single-threaded by design.
