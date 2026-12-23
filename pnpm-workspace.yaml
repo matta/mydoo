@@ -18,7 +18,7 @@ catalogs:
 
     glob: 14.0.9
     husky: ^9.1.7
-    knip: 6.48.0
+    knip: 6.54.0
     prettier: ^3.4.2
     serve: ^14.2.6
     syncpack: ^15.0.0
