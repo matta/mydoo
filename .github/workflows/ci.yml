@@ -47,7 +47,7 @@ jobs:
         run: cargo metadata --locked --format-version 1 > /dev/null
 
       - name: Cache Rust
-        uses: swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       # Install nextest here, not with cargo-binstall. rust-cache can keep the
       # record that nextest is installed but delete its binary, and binstall
