@@ -1,6 +1,6 @@
-use crate::app_components::{Row, RowAlign, RowGap, RowJustify, Stack, StackGap};
+use crate::app_components::{AppDialog, Row, RowAlign, RowGap, RowJustify, Stack, StackGap};
 use crate::dioxus_components::button::{Button, ButtonVariant};
-use crate::dioxus_components::dialog::{DialogContent, DialogRoot, DialogTitle};
+use crate::dioxus_components::dialog::{DialogContent, DialogTitle};
 use dioxus::prelude::*;
 use std::collections::HashSet;
 use tasklens_core::types::{PersistedTask, TaskID, TunnelState};
@@ -50,9 +50,7 @@ pub(crate) fn MovePicker(
     });
 
     rsx! {
-        DialogRoot {
-            open: true,
-            on_open_change: move |_| on_close.call(()),
+        AppDialog { on_close,
             DialogContent {
                 class: Some("dialog-md".to_string()),
                 DialogTitle { "Move \"{task_title}\"" }
