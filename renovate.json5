@@ -181,9 +181,8 @@
     },
   ],
   vulnerabilityAlerts: {
-    // Vulnerability fixes skip the longer waits above, but still wait as long as
-    // the package managers do. See `global-min-publish-age` in
-    // `.cargo/config.toml`.
-    minimumReleaseAge: "7 days",
+    // Vulnerability fixes skip the long stability waits but still wait 3 days
+    // to avoid potential "poisoned" versions that are immediately yanked.
+    minimumReleaseAge: "3 days",
   },
 }
