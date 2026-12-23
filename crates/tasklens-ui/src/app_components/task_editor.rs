@@ -1,6 +1,7 @@
 use crate::app_components::AppInput;
 use crate::app_components::AppInputStyle;
 use crate::app_components::AppPanel;
+use crate::app_components::AppSelect;
 use crate::app_components::AppTextarea;
 use crate::app_components::DateInput;
 use crate::app_components::Loading;
@@ -8,12 +9,8 @@ use crate::app_components::MovePicker;
 use crate::app_components::{Row, RowAlign, RowGap, Stack, StackGap};
 use crate::dioxus_components::button::{Button, ButtonVariant};
 use crate::dioxus_components::label::Label;
-use crate::dioxus_components::select::{
-    Select, SelectList, SelectOption, SelectTrigger, SelectValue,
-};
-use crate::dioxus_components::slider::{
-    Slider, SliderRange, SliderThumb, SliderTrack, SliderValue,
-};
+use crate::dioxus_components::select::{SelectList, SelectOption, SelectTrigger, SelectValue};
+use crate::dioxus_components::slider::{Slider, SliderRange, SliderThumb, SliderTrack};
 use crate::dioxus_components::switch::{Switch, SwitchThumb};
 use crate::utils::time_conversion;
 use dioxus::prelude::*;
@@ -380,20 +377,14 @@ pub(crate) fn TaskEditor(
                                         min: 0.0,
                                         max: 1.0,
                                         step: 0.1,
-                                        value: Some(SliderValue::Single(current_draft.importance)),
+                                        value: Some(current_draft.importance),
                                         on_value_change: move |val| {
-                                            match val {
-                                                SliderValue::Single(val) => {
-                                                    draft
-                                                        .with_mut(|task| {
-                                                            if let Some(task) = task.as_mut() {
-                                                                task.importance = val;
-                                                            }
-                                                        });
-                                                }
-                                                #[allow(unreachable_patterns)]
-                                                _ => tracing::warn!("Unexpected SliderValue: {:?}", val),
-                                            }
+                                            draft
+                                                .with_mut(|task| {
+                                                    if let Some(task) = task.as_mut() {
+                                                        task.importance = val;
+                                                    }
+                                                });
                                         },
                                         SliderTrack { SliderRange {} SliderThumb {} }
                                     }
@@ -415,20 +406,14 @@ pub(crate) fn TaskEditor(
                                         min: 0.0,
                                         max: 1.0,
                                         step: 0.1,
-                                        value: Some(SliderValue::Single(current_draft.credit_increment.unwrap_or(0.5))),
+                                        value: Some(current_draft.credit_increment.unwrap_or(0.5)),
                                         on_value_change: move |val| {
-                                            match val {
-                                                SliderValue::Single(val) => {
-                                                    draft
-                                                        .with_mut(|task| {
-                                                            if let Some(task) = task.as_mut() {
-                                                                task.credit_increment = Some(val);
-                                                            }
-                                                        });
-                                                }
-                                                #[allow(unreachable_patterns)]
-                                                _ => tracing::warn!("Unexpected SliderValue: {:?}", val),
-                                            }
+                                            draft
+                                                .with_mut(|task| {
+                                                    if let Some(task) = task.as_mut() {
+                                                        task.credit_increment = Some(val);
+                                                    }
+                                                });
                                         },
                                         SliderTrack { SliderRange {} SliderThumb {} }
                                     }
@@ -451,8 +436,9 @@ pub(crate) fn TaskEditor(
                                     let places = state_val.places.values().collect::<Vec<_>>();
 
                                     rsx! {
-                                        Select {
-                                            value: current_draft.place_id.clone().map(|id| Some(id.to_string())),
+                                        AppSelect {
+                                            // No place is the "Anywhere" option, whose value is "".
+                                            value: Some(current_draft.place_id.as_ref().map(ToString::to_string).unwrap_or_default()),
                                             on_value_change: move |v: Option<String>| {
                                                 draft
                                                     .with_mut(|task| {
@@ -466,7 +452,12 @@ pub(crate) fn TaskEditor(
                                                 SelectValue { aria_placeholder: "Anywhere" }
                                             }
                                             SelectList {
-                                                SelectOption::<String> { value: "".to_string(), index: 0_usize, "Anywhere" }
+                                                SelectOption::<String> {
+                                                    value: "".to_string(),
+                                                    text_value: Some("Anywhere".to_string()),
+                                                    index: 0_usize,
+                                                    "Anywhere"
+                                                }
                                                 for (i, place) in places.iter().enumerate() {
                                                     SelectOption::<String> {
                                                         value: place.id.to_string(),
@@ -494,7 +485,7 @@ pub(crate) fn TaskEditor(
                                     html_for: "schedule-type-select",
                                     span { class: Styles::label_text_medium, "Schedule Type" }
                                 }
-                                Select {
+                                AppSelect {
                                     value: Some(match current_draft.schedule.schedule_type {
                                         ScheduleType::Once => "Once".to_string(),
                                         ScheduleType::Routinely => "Routinely".to_string(),
@@ -568,7 +559,7 @@ pub(crate) fn TaskEditor(
                                                 }
                                             },
                                         }
-                                        Select {
+                                        AppSelect {
                                             value: Some(current_draft
                                                 .repeat_config
                                                 .as_ref()
@@ -701,7 +692,7 @@ pub(crate) fn TaskEditor(
                                                         }
                                                     },
                                                 }
-                                                Select {
+                                                AppSelect {
                                                     value: Some(unit.to_string()),
                                                     on_value_change: move |v: Option<String>| {
                                                         if let Some(u) = v {

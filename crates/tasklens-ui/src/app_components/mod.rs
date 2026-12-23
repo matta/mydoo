@@ -7,8 +7,10 @@
 mod layout;
 
 mod alert;
+mod app_dialog;
 mod app_navbar;
 mod app_panel;
+mod app_select;
 mod back_button;
 mod balance_slider;
 mod date_time_inputs;
@@ -27,8 +29,10 @@ mod task_input;
 mod task_row;
 
 pub(crate) use alert::{Alert, AlertVariant};
+pub(crate) use app_dialog::AppDialog;
 pub(crate) use app_navbar::AppNavBar;
 pub(crate) use app_panel::AppPanel;
+pub(crate) use app_select::AppSelect;
 pub(crate) use back_button::BackButton;
 pub(crate) use balance_slider::BalanceSlider;
 pub(crate) use date_time_inputs::DateInput;

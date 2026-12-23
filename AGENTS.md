@@ -28,7 +28,7 @@ Use these documents to understand the system architecture and requirements:
 
 ### Package Management
 
-- Use `pnpm`, not `npm`.
+- This is a `pnpm` workspace. Use `pnpm`, not `npm` or `npx`. Shared versions live in the `catalog` in `pnpm-workspace.yaml`.
 - Avoid `pnpm dlx`. Favor deterministic alternatives (install + exec) for reproducibility.
 - Use `cargo` for Rust.
 - Use `just` for running commands.
@@ -37,6 +37,10 @@ Use these documents to understand the system architecture and requirements:
 ### Environment Initialization
 
 - **Install:** `pnpm install`.
+- **Playwright browser:** `pnpm install` does not download browsers. `just test-e2e*` installs the matching Chromium when it is missing, so no separate step is needed.
+  - Each Playwright version needs its own Chromium build, so expect one download after a Playwright upgrade.
+  - To install it by hand, run `just install-playwright-browser`.
+  - Keep it in Playwright's default shared cache. Do not set `PLAYWRIGHT_BROWSERS_PATH` to a temporary directory: the download is lost and repeated next session.
 
 ### Git Workflow
 

@@ -26,6 +26,27 @@
       datasourceTemplate: "git-refs",
       currentValueTemplate: "main",
     },
+    {
+      // Follow upstream's `v0.7` branch, because its default branch needs
+      // Dioxus 0.8 and the cargo manager can't follow any other. A custom
+      // manager doesn't run cargo, so this edits Cargo.lock too.
+      //
+      // When moving to Dioxus 0.8, change `v0.7` here and in `allowedVersions`
+      // below.
+      customType: "regex",
+      managerFilePatterns: [
+        "/^crates/tasklens-ui/Cargo\\.toml$/",
+        "/^Cargo\\.lock$/",
+      ],
+      matchStrings: [
+        'git = "https://github\\.com/DioxusLabs/components", rev = "(?<currentDigest>[a-f0-9]{40})"',
+        "git\\+https://github\\.com/DioxusLabs/components\\?rev=(?<currentDigest>[a-f0-9]{40})#[a-f0-9]{40}",
+      ],
+      depNameTemplate: "dioxus-primitives",
+      packageNameTemplate: "https://github.com/DioxusLabs/components",
+      datasourceTemplate: "git-refs",
+      currentValueTemplate: "v0.7",
+    },
   ],
   packageRules: [
     {
@@ -100,6 +121,18 @@
       matchManagers: ["cargo"],
       matchPackageNames: ["dioxus", "dioxus-*", "!dioxus-primitives"],
       groupName: "dioxus",
+    },
+    {
+      // The custom manager above handles this one.
+      matchManagers: ["cargo"],
+      matchPackageNames: ["https://github.com/DioxusLabs/components"],
+      enabled: false,
+    },
+    {
+      // Upstream already has a `v0.8` branch, which would look like an update.
+      matchManagers: ["custom.regex"],
+      matchDepNames: ["dioxus-primitives"],
+      allowedVersions: "/^v0\\.7$/",
     },
     {
       // Automerge and Autosurgeon crates must move together across 0.x minors
