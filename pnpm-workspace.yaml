@@ -24,16 +24,16 @@ catalogs:
     syncpack: ^15.0.0
     typescript: 7.0.2
 
-    vitest: 5.1.1
+    vitest: 5.1.2
     wait-port: ^1.1.0
     ws: ^8.19.0
     js-yaml: ^5.0.0
     "@types/js-yaml": ^4.0.9
 
-ignoredBuiltDependencies:
-  - "@swc/core"
-  - cbor-extract
-  - unrs-resolver
-
-onlyBuiltDependencies:
-  - esbuild
+# Which dependencies may run install scripts. pnpm fails the install if a
+# dependency has one and isn't listed here.
+allowBuilds:
+  "@swc/core": false
+  cbor-extract: false
+  esbuild: true
+  unrs-resolver: false
