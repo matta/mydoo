@@ -278,6 +278,13 @@ export class Steps {
       await this.plan.closeEditor();
     },
 
+    setsPlace: async (title: string, place: string) => {
+      await this.plan.openTaskEditor(title);
+      await this.plan.setPlace(place);
+      await this.plan.verifyPlace(place);
+      await this.plan.closeEditor();
+    },
+
     setsNotes: async (title: string, notes: string) => {
       await this.plan.openTaskEditor(title);
       await this.plan.setNotes(notes);
@@ -457,6 +464,12 @@ export class Steps {
     effortShouldBe: async (title: string, value: string) => {
       await this.plan.openTaskEditor(title);
       await this.plan.verifyEffort(value);
+      await this.plan.closeEditor();
+    },
+
+    placeShouldBe: async (title: string, place: string) => {
+      await this.plan.openTaskEditor(title);
+      await this.plan.verifyPlace(place);
       await this.plan.closeEditor();
     },
 

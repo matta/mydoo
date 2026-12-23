@@ -1303,6 +1303,14 @@ export class PlanPage implements PlanFixture {
     ).toHaveAttribute("aria-valuenow", expectedValue);
   }
 
+  async setPlace(name: string): Promise<void> {
+    await this.selectCustomOption("#place-select", name);
+  }
+
+  async verifyPlace(expectedName: string): Promise<void> {
+    await expect(this.page.locator("#place-select")).toHaveText(expectedName);
+  }
+
   async verifyNotes(expectedNotes: string): Promise<void> {
     await expect(this.page.locator("#notes-input")).toHaveValue(expectedNotes);
   }
