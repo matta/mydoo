@@ -262,6 +262,22 @@ export class Steps {
       await this.plan.moveTaskTo(target);
     },
 
+    pressesOutsideMovePickerOverDelete: async () => {
+      await this.plan.pressMovePickerBackdropOverDelete();
+    },
+
+    reopensMovePicker: async () => {
+      await this.plan.clickMoveButton();
+    },
+
+    pressesMovePickerTitle: async () => {
+      await this.plan.pressMovePickerTitle();
+    },
+
+    pressesEscape: async () => {
+      await this.plan.pressEscape();
+    },
+
     opensMovePickerFor: async (title: string) => {
       await this.plan.openMovePicker(title);
     },
@@ -275,6 +291,13 @@ export class Steps {
     setsEffort: async (title: string, value: number) => {
       await this.plan.openTaskEditor(title);
       await this.plan.setEffort(value);
+      await this.plan.closeEditor();
+    },
+
+    setsPlace: async (title: string, place: string) => {
+      await this.plan.openTaskEditor(title);
+      await this.plan.setPlace(place);
+      await this.plan.verifyPlace(place);
       await this.plan.closeEditor();
     },
 
@@ -444,6 +467,10 @@ export class Steps {
       await this.plan.verifyTaskVisible(title);
     },
 
+    movePickerIsClosedAndEditorIsOpen: async () => {
+      await this.plan.verifyMovePickerClosedOverEditor();
+    },
+
     shouldSeeDisabledOrHiddenInMovePicker: async (title: string) => {
       await this.plan.verifyMovePickerExcludes(title);
     },
@@ -457,6 +484,12 @@ export class Steps {
     effortShouldBe: async (title: string, value: string) => {
       await this.plan.openTaskEditor(title);
       await this.plan.verifyEffort(value);
+      await this.plan.closeEditor();
+    },
+
+    placeShouldBe: async (title: string, place: string) => {
+      await this.plan.openTaskEditor(title);
+      await this.plan.verifyPlace(place);
       await this.plan.closeEditor();
     },
 

@@ -9,6 +9,7 @@ pub fn PopoverRoot(props: PopoverRootProps) -> Element {
         document::Link { rel: "stylesheet", href: asset!("./style.css") }
         popover::PopoverRoot {
             class: "popover",
+            id: props.id,
             is_modal: props.is_modal,
             open: props.open,
             default_open: props.default_open,
