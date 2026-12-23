@@ -53,6 +53,8 @@
       // This PR is the main source of fixes for vulnerable indirect
       // dependencies, and it can only be opened during a short weekly window.
       // Put it first in line, and exempt it from the limit on open PRs.
+      // Renovate can't make it wait for a release age. Only the package managers
+      // can, through their own settings.
       matchUpdateTypes: ["lockFileMaintenance"],
       prPriority: 10,
       prConcurrentLimit: 0,
