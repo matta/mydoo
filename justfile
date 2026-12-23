@@ -130,43 +130,48 @@ test-scripts *args:
 test-rust:
     chronic cargo nextest run --workspace
 
+# Install the Chromium build that the current Playwright version needs. Each
+# Playwright upgrade needs a new one; otherwise this is a fast no-op.
+install-playwright-browser:
+    cd {{ui_pkg}} && chronic pnpm exec playwright install chromium
+
 # Run all e2e tests
-test-e2e *args: build-ui-release-e2e
+test-e2e *args: install-playwright-browser build-ui-release-e2e
     cd {{ui_pkg}} && WEB_DIST_DIR=../../target/dx/tasklens-ui/release/web/public pnpm exec playwright test {{args}}; \
     e=$?; \
     cargo xtask fix-junit test-results/junit.xml {{ui_pkg}}; \
     exit $e
 
 # Run e2e tests for desktop
-test-e2e-desktop *args: build-ui-release-e2e
+test-e2e-desktop *args: install-playwright-browser build-ui-release-e2e
     cd {{ui_pkg}} && WEB_DIST_DIR=../../target/dx/tasklens-ui/release/web/public pnpm exec playwright test --project=e2e-desktop {{args}}; \
     e=$?; \
     chronic cargo xtask fix-junit test-results/junit.xml {{ui_pkg}}; \
     exit $e
 
 # Run e2e tests for mobile
-test-e2e-mobile *args: build-ui-release-e2e
+test-e2e-mobile *args: install-playwright-browser build-ui-release-e2e
     cd {{ui_pkg}} && WEB_DIST_DIR=../../target/dx/tasklens-ui/release/web/public pnpm exec playwright test --project=e2e-mobile {{args}}; \
     e=$?; \
     chronic cargo xtask fix-junit test-results/junit.xml {{ui_pkg}}; \
     exit $e
 
 # Run all e2e tests in debug mode
-test-e2e-debug *args: build-ui-debug
+test-e2e-debug *args: install-playwright-browser build-ui-debug
     cd {{ui_pkg}} && WEB_DIST_DIR=../../target/dx/tasklens-ui/debug/web/public pnpm exec playwright test {{args}}; \
     e=$?; \
     chronic cargo xtask fix-junit test-results/junit.xml {{ui_pkg}}; \
     exit $e
 
 # Run e2e tests for desktop in debug mode
-test-e2e-desktop-debug *args: build-ui-debug
+test-e2e-desktop-debug *args: install-playwright-browser build-ui-debug
     cd {{ui_pkg}} && WEB_DIST_DIR=../../target/dx/tasklens-ui/debug/web/public pnpm exec playwright test --project=e2e-desktop {{args}}; \
     e=$?; \
     chronic cargo xtask fix-junit test-results/junit.xml {{ui_pkg}}; \
     exit $e
 
 # Run e2e tests for mobile in debug mode
-test-e2e-mobile-debug *args: build-ui-debug
+test-e2e-mobile-debug *args: install-playwright-browser build-ui-debug
     cd {{ui_pkg}} && WEB_DIST_DIR=../../target/dx/tasklens-ui/debug/web/public pnpm exec playwright test --project=e2e-mobile {{args}}; \
     e=$?; \
     chronic cargo xtask fix-junit test-results/junit.xml {{ui_pkg}}; \
