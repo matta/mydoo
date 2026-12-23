@@ -9,9 +9,9 @@ catalogs:
     "@automerge/automerge-repo": 2.5.6
     "@automerge/automerge-repo-network-websocket": 2.5.6
     "@automerge/automerge-repo-storage-nodefs": 2.5.6
-    "@biomejs/biome": 2.6.10
-    "@commitlint/cli": 20.5.3
-    "@commitlint/types": 20.5.0
+    "@biomejs/biome": 2.6.11
+    "@commitlint/cli": 21.3.0
+    "@commitlint/types": 21.3.0
     "@axe-core/playwright": ^4.11.0
     "@playwright/test": 1.65.2
     "@types/node": 25.9.13
@@ -21,13 +21,13 @@ catalogs:
     knip: 5.88.1
     prettier: ^3.4.2
     serve: ^14.2.6
-    syncpack: ^13.0.2
+    syncpack: ^15.0.0
     typescript: 5.9.3
 
     vitest: 4.1.12
     wait-port: ^1.1.0
     ws: ^8.19.0
-    js-yaml: ^4.1.1
+    js-yaml: ^5.0.0
     "@types/js-yaml": ^4.0.9
 
 ignoredBuiltDependencies:

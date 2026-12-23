@@ -201,7 +201,7 @@ udeps:
 
 # Check syncpack
 check-syncpack-root:
-    chronic pnpm syncpack list-mismatches
+    chronic pnpm syncpack lint --dependency-types dev,local,overrides,peer,pnpmOverrides,prod,resolutions
 
 # Check dependencies
 check-deps-root:
@@ -231,7 +231,7 @@ fix-biome-root:
 
 # Fix syncpack
 fix-syncpack-root:
-    pnpm syncpack fix-mismatches
+    pnpm syncpack fix --dependency-types dev,local,overrides,peer,pnpmOverrides,prod,resolutions
 
 # Fix rust (standard cargo fix)
 fix-rust:
