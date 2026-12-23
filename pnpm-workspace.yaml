@@ -38,7 +38,7 @@ allowBuilds:
   esbuild: true
   unrs-resolver: false
 
-# Don't use a release until it is a week old (in minutes), so that a bad one has
+# Don't use a release until it is 3 days old (in minutes), so that a bad one has
 # time to be found. pnpm also rejects newer versions already in the lockfile.
 # Keep this in step with `global-min-publish-age` in .cargo/config.toml.
-minimumReleaseAge: 10080
+minimumReleaseAge: 4320
