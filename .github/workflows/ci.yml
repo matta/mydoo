@@ -31,7 +31,7 @@ jobs:
           run_install: false
 
       - name: Setup Node
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           cache: "pnpm"
@@ -58,7 +58,7 @@ jobs:
           tool: cargo-binstall,cargo-nextest,just
 
       - name: Install pebble
-        run: cargo install --git https://github.com/matta/pebble pebble --rev ac62f8551f9bec5458b481537a472c88e1344d64 --locked
+        run: cargo install --git https://github.com/matta/pebble pebble --rev cf9f191d32c2ede40a732208be30c2a36efa5a2a --locked
 
       - name: Install dioxus-cli
         run: |
