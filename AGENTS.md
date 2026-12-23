@@ -37,6 +37,9 @@ Use these documents to understand the system architecture and requirements:
 ### Environment Initialization
 
 - **Install:** `pnpm install`.
+- **Dioxus CLI:** Run `just install-dx` to install the `dx` version that matches
+  `Cargo.lock`, as CI does. Rerun it after a Dioxus update. It needs
+  [`cargo-binstall`](https://github.com/cargo-bins/cargo-binstall).
 - **Playwright browser:** `pnpm install` does not download browsers. `just test-e2e*` installs the matching Chromium when it is missing, so no separate step is needed.
   - Each Playwright version needs its own Chromium build, so expect one download after a Playwright upgrade.
   - To install it by hand, run `just install-playwright-browser`.
