@@ -286,20 +286,15 @@ fn path_to_string(path: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::time::{SystemTime, UNIX_EPOCH};
+    use tempfile::TempDir;
 
     use super::*;
 
-    /// Creates a temporary git repository for cache path resolution tests.
-    fn create_temp_git_repo() -> PathBuf {
-        let nonce = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("clock before epoch")
-            .as_nanos();
-        let path = std::env::temp_dir().join(format!("mydoo-dx-components-registry-test-{nonce}"));
-        fs::create_dir_all(&path).expect("create temp dir");
-        run_command_checked(&path, "git", &["init"]).expect("git init temp repo");
-        path
+    /// Creates a temporary git repository, deleted when the result is dropped.
+    fn create_temp_git_repo() -> TempDir {
+        let dir = TempDir::new().expect("create temp dir");
+        run_command_checked(dir.path(), "git", &["init"]).expect("git init temp repo");
+        dir
     }
 
     #[test]
@@ -310,11 +305,9 @@ mod tests {
             rev: "abc123".to_string(),
         };
 
-        let first = component_cache_path(&root, &pin).unwrap();
-        let second = component_cache_path(&root, &pin).unwrap();
+        let first = component_cache_path(root.path(), &pin).unwrap();
+        let second = component_cache_path(root.path(), &pin).unwrap();
         assert_eq!(first, second);
-
-        fs::remove_dir_all(root).expect("remove temp repo");
     }
 
     #[test]
@@ -329,10 +322,8 @@ mod tests {
             rev: "def456".to_string(),
         };
 
-        let first_path = component_cache_path(&root, &first).unwrap();
-        let second_path = component_cache_path(&root, &second).unwrap();
+        let first_path = component_cache_path(root.path(), &first).unwrap();
+        let second_path = component_cache_path(root.path(), &second).unwrap();
         assert_ne!(first_path, second_path);
-
-        fs::remove_dir_all(root).expect("remove temp repo");
     }
 }
