@@ -14,7 +14,7 @@ catalogs:
     "@commitlint/types": 21.3.0
     "@axe-core/playwright": ^4.11.0
     "@playwright/test": 1.65.2
-    "@types/node": 25.9.13
+    "@types/node": 26.6.10
 
     glob: 14.0.9
     husky: ^9.1.7
