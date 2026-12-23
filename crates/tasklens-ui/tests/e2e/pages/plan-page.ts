@@ -874,6 +874,50 @@ export class PlanPage implements PlanFixture {
     await picker.getByText(targetTitle, { exact: true }).click();
   }
 
+  /**
+   * Presses the backdrop at the spot where the editor's "Delete Task" button is
+   * underneath. Taps where the device has touch, because a tap's click goes to
+   * whatever is on top when the finger lifts.
+   */
+  async pressMovePickerBackdropOverDelete(): Promise<void> {
+    const box = await this.page
+      .getByTestId("task-editor-panel")
+      .getByRole("button", { name: "Delete Task", exact: true })
+      .boundingBox();
+    if (!box) throw new Error("Delete Task button is not visible");
+    const position = {
+      x: box.x + box.width / 2,
+      y: box.y + box.height / 2,
+    };
+
+    const backdrop = this.page.getByTestId("dialog-backdrop");
+    if (await this.page.evaluate(() => navigator.maxTouchPoints > 0)) {
+      await backdrop.tap({ position });
+    } else {
+      await backdrop.click({ position });
+    }
+  }
+
+  async pressMovePickerTitle(): Promise<void> {
+    await this.page
+      .getByRole("dialog", { name: /^Move "/ })
+      .getByRole("heading")
+      .click();
+  }
+
+  async pressEscape(): Promise<void> {
+    await this.page.keyboard.press("Escape");
+  }
+
+  async verifyMovePickerClosedOverEditor(): Promise<void> {
+    await expect(
+      this.page.getByRole("dialog", { name: /^Move "/ }),
+    ).toHaveCount(0);
+    await expect(
+      this.page.getByRole("dialog", { name: "Edit Task" }),
+    ).toBeVisible();
+  }
+
   async verifyMovePickerExcludes(title: string): Promise<void> {
     // Verify a task is NOT visible as a valid move target (cycle prevention)
     const picker = this.page.getByRole("dialog", { name: /^Move "/ });

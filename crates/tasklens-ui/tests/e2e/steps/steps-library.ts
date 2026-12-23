@@ -262,6 +262,22 @@ export class Steps {
       await this.plan.moveTaskTo(target);
     },
 
+    pressesOutsideMovePickerOverDelete: async () => {
+      await this.plan.pressMovePickerBackdropOverDelete();
+    },
+
+    reopensMovePicker: async () => {
+      await this.plan.clickMoveButton();
+    },
+
+    pressesMovePickerTitle: async () => {
+      await this.plan.pressMovePickerTitle();
+    },
+
+    pressesEscape: async () => {
+      await this.plan.pressEscape();
+    },
+
     opensMovePickerFor: async (title: string) => {
       await this.plan.openMovePicker(title);
     },
@@ -449,6 +465,10 @@ export class Steps {
     shouldSeeInPlanView: async (title: string) => {
       await this.plan.switchToPlanView();
       await this.plan.verifyTaskVisible(title);
+    },
+
+    movePickerIsClosedAndEditorIsOpen: async () => {
+      await this.plan.verifyMovePickerClosedOverEditor();
     },
 
     shouldSeeDisabledOrHiddenInMovePicker: async (title: string) => {

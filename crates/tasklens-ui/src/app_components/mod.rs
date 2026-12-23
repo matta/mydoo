@@ -7,6 +7,7 @@
 mod layout;
 
 mod alert;
+mod app_dialog;
 mod app_navbar;
 mod app_panel;
 mod app_select;
@@ -28,6 +29,7 @@ mod task_input;
 mod task_row;
 
 pub(crate) use alert::{Alert, AlertVariant};
+pub(crate) use app_dialog::AppDialog;
 pub(crate) use app_navbar::AppNavBar;
 pub(crate) use app_panel::AppPanel;
 pub(crate) use app_select::AppSelect;
