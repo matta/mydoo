@@ -1,2 +1,8 @@
 [alias]
 xtask = "run --package xtask --release --"
+
+# Don't lock crate versions until they are a week old, so that a bad release has
+# time to be found. This covers indirect dependencies, which Renovate's own wait
+# doesn't. For an urgent fix, set CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow.
+[registry]
+global-min-publish-age = "7 days"
