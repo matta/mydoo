@@ -247,6 +247,11 @@ fix-rust:
 # Setup & Maintenance
 # -----------------------------------------------------------------------------
 
+# Install the `dx` version that matches the Dioxus crates in Cargo.lock.
+# Requires cargo-binstall.
+install-dx:
+    spec=$(cargo pkgid --locked dioxus) && cargo binstall dioxus-cli --version "${spec##*@}" --locked -y --force
+
 # Install required tools (cargo-udeps)
 install-tools:
     rustup toolchain install nightly
