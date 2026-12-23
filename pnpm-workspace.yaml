@@ -22,7 +22,7 @@ catalogs:
     prettier: ^3.4.2
     serve: ^14.2.6
     syncpack: ^15.0.0
-    typescript: 5.9.3
+    typescript: 7.0.2
 
     vitest: 5.1.2
     wait-port: ^1.1.0
