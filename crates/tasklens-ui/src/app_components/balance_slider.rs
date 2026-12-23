@@ -1,6 +1,4 @@
-use crate::dioxus_components::slider::{
-    Slider, SliderRange, SliderThumb, SliderTrack, SliderValue,
-};
+use crate::dioxus_components::slider::{Slider, SliderRange, SliderThumb, SliderTrack};
 use dioxus::prelude::*;
 
 #[derive(Props, Clone, PartialEq)]
@@ -24,11 +22,8 @@ pub(crate) fn BalanceSlider(props: BalanceSliderProps) -> Element {
                 min: props.min,
                 max: props.max,
                 step: props.step,
-                value: Some(SliderValue::Single(props.value)),
-                on_value_change: move |new_value| {
-                    let SliderValue::Single(val) = new_value;
-                    props.oninput.call(val);
-                },
+                value: Some(props.value),
+                on_value_change: move |val| props.oninput.call(val),
                 SliderTrack {
                     SliderRange {}
                     SliderThumb {}
