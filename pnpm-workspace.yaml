@@ -37,3 +37,8 @@ allowBuilds:
   cbor-extract: false
   esbuild: true
   unrs-resolver: false
+
+# Don't use a release until it is 3 days old (in minutes), so that a bad one has
+# time to be found. pnpm also rejects newer versions already in the lockfile.
+# Keep this in step with `global-min-publish-age` in .cargo/config.toml.
+minimumReleaseAge: 4320
