@@ -20,7 +20,7 @@ regex = "1.12.3"
 globset = "0.4.18"
 ra-ap-rustc_lexer = "=0.189.0"
 toml = "=1.2.3"
-toml_edit = "=0.25.21"
+toml_edit = "=0.25.22"
 quick-xml = "0.42.0"
 semver = "1.0"
 
