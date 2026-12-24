@@ -2,6 +2,7 @@ pub(crate) mod installer;
 pub(crate) mod manifest;
 pub(crate) mod registry;
 pub(crate) mod vendor;
+mod worktree;
 
 use std::path::PathBuf;
 
