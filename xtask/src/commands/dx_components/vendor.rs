@@ -2,7 +2,6 @@ use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use anstyle::{AnsiColor, Style};
 use anyhow::{Context, Result, bail};
@@ -15,7 +14,11 @@ use crate::commands::dioxus_info::{
     extract_manifest_dioxus_primitives_pin_from_content, read_dioxus_vendor_components_config,
     validate_dioxus_vendor_module_path,
 };
-use crate::commands::dx_components::{installer, registry::RegistrySpec};
+use crate::commands::dx_components::{
+    installer,
+    registry::RegistrySpec,
+    worktree::{WorktreeCleanup, new_temp_worktree_path},
+};
 
 /// The default branch that stores pristine vendored component snapshots.
 const DEFAULT_VENDOR_BRANCH: &str = "vendor/dioxus-components-pristine";
@@ -81,6 +84,7 @@ pub(crate) fn update_dioxus_components(args: &UpdateDioxusComponentsArgs) -> Res
     ensure_clean_working_tree(&repo_root)?;
 
     let current_branch = current_branch(&repo_root)?;
+    ensure_not_on_main(&current_branch)?;
     let head_sha = git_stdout(&repo_root, &["rev-parse", "HEAD"])?;
 
     let source_worktree = new_temp_worktree_path("dx-source")?;
@@ -321,6 +325,17 @@ fn current_branch(repo_root: &Path) -> Result<String> {
         bail!("dx-components vendor requires a non-detached current branch");
     }
     Ok(branch)
+}
+
+/// Refuses to run on `main`, because the workflow ends by merging the snapshot
+/// into the current branch.
+fn ensure_not_on_main(current_branch: &str) -> Result<()> {
+    if current_branch == "main" {
+        bail!(
+            "dx-components vendor merges the snapshot into the current branch, so it can't run on 'main'. Switch to a working branch first."
+        );
+    }
+    Ok(())
 }
 
 /// Ensures a path is inside the repository and returns the path relative to root.
@@ -1552,18 +1567,8 @@ fn git_stdout(repo_root: &Path, args: &[&str]) -> Result<String> {
 }
 
 /// Converts a path to a UTF-8 owned string for CLI arguments.
-fn path_to_string(path: &Path) -> String {
+pub(super) fn path_to_string(path: &Path) -> String {
     path.to_string_lossy().into_owned()
-}
-
-/// Creates a unique temporary path for a worktree.
-fn new_temp_worktree_path(prefix: &str) -> Result<PathBuf> {
-    let nonce = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .context("system clock appears to be before UNIX_EPOCH")?
-        .as_nanos();
-
-    Ok(std::env::temp_dir().join(format!("mydoo-{prefix}-{nonce}")))
 }
 
 /// Executes a command with borrowed string args and returns trimmed stdout on success.
@@ -1574,7 +1579,11 @@ fn run_command_checked(current_dir: &Path, program: &str, args: &[&str]) -> Resu
 }
 
 /// Executes a command with owned args and returns full process output.
-fn run_command_owned(current_dir: &Path, program: &str, args: &[String]) -> Result<Output> {
+pub(super) fn run_command_owned(
+    current_dir: &Path,
+    program: &str,
+    args: &[String],
+) -> Result<Output> {
     let output = Command::new(program)
         .current_dir(current_dir)
         .args(args.iter().map(OsStr::new))
@@ -1634,68 +1643,6 @@ fn render_command(program: &str, args: &[String]) -> String {
     }
 
     format!("{} {}", program, args.join(" "))
-}
-
-/// Tracks temporary worktrees and removes them on completion.
-struct WorktreeCleanup {
-    repo_root: PathBuf,
-    keep_temp: bool,
-    tracked_paths: Vec<PathBuf>,
-}
-
-impl WorktreeCleanup {
-    /// Creates a new cleanup guard for worktree paths.
-    fn new(repo_root: PathBuf, keep_temp: bool) -> Self {
-        Self {
-            repo_root,
-            keep_temp,
-            tracked_paths: Vec::new(),
-        }
-    }
-
-    /// Registers a worktree path for cleanup.
-    fn track(&mut self, path: PathBuf) {
-        self.tracked_paths.push(path);
-    }
-
-    /// Cleans up all tracked worktrees unless keep-temp is enabled.
-    fn cleanup(&self) -> Result<()> {
-        if self.keep_temp {
-            eprintln!(
-                "keeping temporary worktrees: {}",
-                self.tracked_paths
-                    .iter()
-                    .map(|path| path.display().to_string())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            );
-            return Ok(());
-        }
-
-        let mut errors = Vec::new();
-        for path in &self.tracked_paths {
-            let args = vec![
-                "worktree".to_string(),
-                "remove".to_string(),
-                "--force".to_string(),
-                path_to_string(path),
-            ];
-            let output = run_command_owned(&self.repo_root, "git", &args)?;
-            if !output.status.success() {
-                errors.push(format!(
-                    "failed to remove worktree {}: {}",
-                    path.display(),
-                    String::from_utf8_lossy(&output.stderr)
-                ));
-            }
-        }
-
-        if errors.is_empty() {
-            return Ok(());
-        }
-
-        bail!("{}", errors.join("\n"))
-    }
 }
 
 #[cfg(test)]
@@ -1923,6 +1870,15 @@ dioxus-primitives = { git = "https://github.com/DioxusLabs/components", rev = "a
         );
 
         assert!(rendered.contains("--check-revisions"));
+    }
+
+    #[test]
+    fn refuses_to_vendor_on_main() {
+        let error = ensure_not_on_main("main").unwrap_err();
+        assert!(error.to_string().contains("Switch to a working branch"));
+
+        assert!(ensure_not_on_main("update-dioxus-components").is_ok());
+        assert!(ensure_not_on_main("fix/main-menu").is_ok());
     }
 
     #[test]
