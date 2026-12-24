@@ -17,6 +17,14 @@ jobs:
     # Default permissions are read-only for contents, which is sufficient for testing.
 
     steps:
+      # This branch holds untouched upstream snapshots, which belong in a working
+      # branch first. `main` requires this job, so failing here blocks the merge.
+      - name: Refuse PRs from the vendor snapshot branch
+        if: github.head_ref == 'vendor/dioxus-components-pristine'
+        run: |
+          echo "::error::Merge vendor/dioxus-components-pristine into a working branch, and open the PR from there."
+          exit 1
+
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
