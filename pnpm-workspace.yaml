@@ -16,7 +16,7 @@ catalogs:
     "@playwright/test": 1.65.2
     "@types/node": 26.6.12
 
-    glob: 14.0.9
+    glob: 15.0.0
     husky: ^9.1.7
     knip: 6.55.0
     prettier: ^3.4.2
